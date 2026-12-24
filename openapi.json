@@ -121,6 +121,17 @@
             "title": "Posting Date",
             "type": "string"
           },
+          "return_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Id"
+          },
           "reversal_of_id": {
             "anyOf": [
               {
@@ -149,7 +160,8 @@
           "source_date",
           "sale_line_id",
           "amount_kopecks",
-          "reversal_of_id"
+          "reversal_of_id",
+          "return_id"
         ],
         "title": "FinancialOperation",
         "type": "object"
@@ -671,6 +683,17 @@
             "title": "Product Name",
             "type": "string"
           },
+          "return_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Id"
+          },
           "reversal_of_id": {
             "anyOf": [
               {
@@ -704,6 +727,7 @@
           "sale_line_id",
           "amount_kopecks",
           "reversal_of_id",
+          "return_id",
           "sale_id",
           "product_id",
           "product_name",
@@ -711,6 +735,171 @@
           "marketplace_name"
         ],
         "title": "ReportOperation",
+        "type": "object"
+      },
+      "Return": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "financial_operations": {
+            "items": {
+              "$ref": "#/components/schemas/FinancialOperation"
+            },
+            "title": "Financial Operations",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "movements": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnMovement"
+            },
+            "title": "Movements",
+            "type": "array"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "revenue_kopecks": {
+            "title": "Revenue Kopecks",
+            "type": "integer"
+          },
+          "sale_id": {
+            "title": "Sale Id",
+            "type": "integer"
+          },
+          "sale_line_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Sale Line Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sale_line_id",
+          "warehouse_id",
+          "source_date",
+          "posting_date",
+          "id",
+          "sale_id",
+          "product_id",
+          "quantity",
+          "revenue_kopecks",
+          "cost_kopecks",
+          "movements",
+          "financial_operations"
+        ],
+        "title": "Return",
+        "type": "object"
+      },
+      "ReturnCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "sale_line_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Sale Line Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sale_line_id",
+          "warehouse_id",
+          "source_date",
+          "posting_date"
+        ],
+        "title": "ReturnCreate",
+        "type": "object"
+      },
+      "ReturnMovement": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "operation_id": {
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "quantity_delta": {
+            "title": "Quantity Delta",
+            "type": "integer"
+          },
+          "return_id": {
+            "title": "Return Id",
+            "type": "integer"
+          },
+          "unit_cost_kopecks": {
+            "title": "Unit Cost Kopecks",
+            "type": "integer"
+          },
+          "warehouse_id": {
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "quantity_delta",
+          "posting_date",
+          "warehouse_id",
+          "operation_id",
+          "return_id",
+          "unit_cost_kopecks"
+        ],
+        "title": "ReturnMovement",
         "type": "object"
       },
       "Sale": {
@@ -1711,6 +1900,142 @@
         "summary": "Receipt",
         "tags": [
           "Складской учёт"
+        ]
+      }
+    },
+    "/api/returns": {
+      "get": {
+        "operationId": "returns_api_returns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Return"
+                  },
+                  "title": "Response Returns Api Returns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Returns",
+        "tags": [
+          "Возвраты"
+        ]
+      },
+      "post": {
+        "operationId": "create_return_api_returns_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Return"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Return",
+        "tags": [
+          "Возвраты"
+        ]
+      }
+    },
+    "/api/returns/{return_id}": {
+      "get": {
+        "operationId": "get_return_api_returns__return_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "return_id",
+            "required": true,
+            "schema": {
+              "title": "Return Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Return"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Return",
+        "tags": [
+          "Возвраты"
         ]
       }
     },

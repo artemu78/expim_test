@@ -70,7 +70,7 @@ MOVEMENT_QUERY = """
 def read_transfer(db, operation_id: str):
     movements = [dict(row) for row in db.execute(
         MOVEMENT_QUERY + """ WHERE m.operation_id = ? AND m.receipt_line_id IS NULL
-            AND m.sale_allocation_id IS NULL AND m.reversal_of_id IS NULL ORDER BY m.id""",
+            AND m.sale_allocation_id IS NULL AND m.return_id IS NULL AND m.reversal_of_id IS NULL ORDER BY m.id""",
         (operation_id,),
     )]
     if not any(row["quantity_delta"] < 0 for row in movements) or not any(row["quantity_delta"] > 0 for row in movements):
@@ -149,7 +149,7 @@ def transfers(request: Request):
     with connect(request.app.state.db_path) as db:
         rows = db.execute(
             """SELECT operation_id FROM stock_movements WHERE receipt_line_id IS NULL
-               AND sale_allocation_id IS NULL AND reversal_of_id IS NULL
+               AND sale_allocation_id IS NULL AND return_id IS NULL AND reversal_of_id IS NULL
                GROUP BY operation_id HAVING MIN(quantity_delta) < 0 AND MAX(quantity_delta) > 0
                ORDER BY MAX(posting_date) DESC, MAX(id) DESC"""
         )

@@ -60,6 +60,7 @@ class FinancialOperation(BaseModel):
     sale_line_id: int
     amount_kopecks: int
     reversal_of_id: int | None
+    return_id: int | None
 
 
 router = APIRouter(prefix="/api", tags=["Продажи и финансовые проводки"])
@@ -117,14 +118,14 @@ def fifo_allocations(db, warehouse_id: int, product_id: int, posting_date: date,
     raise HTTPException(409, f"Недостаточно товара № {product_id} на складе: не хватает {remaining} ед.")
 
 
-def write_financial_operation(db, operation_type, source_date, posting_date, sale_line_id, amount_kopecks):
+def write_financial_operation(db, operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id=None):
     if not -(2**63) <= amount_kopecks <= 2**63 - 1:
         raise HTTPException(422, "Сумма превышает допустимый диапазон.")
     return db.execute(
         """INSERT INTO financial_operations
-           (operation_type, source_date, posting_date, sale_line_id, amount_kopecks)
-           VALUES (?, ?, ?, ?, ?)""",
-        (operation_type, source_date.isoformat(), posting_date.isoformat(), sale_line_id, amount_kopecks),
+           (operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (operation_type, source_date.isoformat(), posting_date.isoformat(), sale_line_id, amount_kopecks, return_id),
     ).lastrowid
 
 
