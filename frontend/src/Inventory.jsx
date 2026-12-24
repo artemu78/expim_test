@@ -22,7 +22,7 @@ function ItemSelect({ label, items, value, onChange }) {
   </select></label>;
 }
 
-function nameOf(items, id) {
+export function nameOf(items, id) {
   return items.find((item) => item.id === id)?.name ?? id;
 }
 
@@ -30,7 +30,9 @@ function blankLine() {
   return { product_id: '', quantity: '1', price: '' };
 }
 
-function ReceiptForm({ products, warehouses, onCreate }) {
+export function DocumentForm({ products, warehouses, marketplaces, onCreate }) {
+  const selling = Boolean(marketplaces);
+  const [marketplace, setMarketplace] = useState('');
   const [warehouse, setWarehouse] = useState('');
   const [sourceDate, setSourceDate] = useState(today);
   const [postingDate, setPostingDate] = useState(today);
@@ -42,19 +44,20 @@ function ReceiptForm({ products, warehouses, onCreate }) {
   }
 
   return <section className="card">
-    <h2>Новое поступление</h2>
+    <h2>{selling ? 'Новая продажа' : 'Новое поступление'}</h2>
     <form className="document-form" onSubmit={async (event) => {
       event.preventDefault();
       setSaving(true);
       try {
         if (await onCreate({
           warehouse_id: Number(warehouse),
+          ...(selling ? { marketplace_id: Number(marketplace) } : {}),
           source_date: sourceDate,
           posting_date: postingDate,
           lines: lines.map((line) => ({
             product_id: Number(line.product_id),
             quantity: Number(line.quantity),
-            unit_cost_kopecks: toKopecks(line.price),
+            [selling ? 'unit_price_kopecks' : 'unit_cost_kopecks']: toKopecks(line.price),
           })),
         })) setLines([blankLine()]);
       } finally {
@@ -62,19 +65,20 @@ function ReceiptForm({ products, warehouses, onCreate }) {
       }
     }}>
       <div className="form-row">
-        <ItemSelect label="Склад приёмки" items={warehouses} value={warehouse} onChange={setWarehouse} />
+        <ItemSelect label={selling ? "Склад продажи" : "Склад приёмки"} items={warehouses} value={warehouse} onChange={setWarehouse} />
+        {selling && <ItemSelect label="Площадка" items={marketplaces} value={marketplace} onChange={setMarketplace} />}
         <label>Исходная дата<input type="date" required value={sourceDate} onChange={(event) => setSourceDate(event.target.value)} /></label>
         <label>Дата проводки<input type="date" required min={sourceDate} value={postingDate} onChange={(event) => setPostingDate(event.target.value)} /></label>
       </div>
       {lines.map((line, index) => <div className="form-row" key={index}>
         <ItemSelect label={'Товар ' + (index + 1)} items={products} value={line.product_id} onChange={(value) => changeLine(index, 'product_id', value)} />
         <label>Количество {index + 1}<input type="number" min="1" step="1" required value={line.quantity} onChange={(event) => changeLine(index, 'quantity', event.target.value)} /></label>
-        <label>Цена закупки, ₽ {index + 1}<input inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required value={line.price} onChange={(event) => changeLine(index, 'price', event.target.value.replace(',', '.'))} /></label>
+        <label>{selling ? 'Цена продажи, ₽' : 'Цена закупки, ₽'} {index + 1}<input inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required value={line.price} onChange={(event) => changeLine(index, 'price', event.target.value.replace(',', '.'))} /></label>
         {lines.length > 1 && <button type="button" className="secondary" onClick={() => setLines(lines.filter((_, position) => index !== position))}>Удалить строку {index + 1}</button>}
       </div>)}
       <div className="form-row">
         <button type="button" className="secondary" onClick={() => setLines([...lines, blankLine()])}>Добавить строку</button>
-        <button type="submit" disabled={saving}>{saving ? 'Сохранение…' : 'Провести поступление'}</button>
+        <button type="submit" disabled={saving}>{saving ? 'Сохранение…' : selling ? 'Провести продажу' : 'Провести поступление'}</button>
       </div>
     </form>
   </section>;
@@ -126,7 +130,7 @@ export function Receipts() {
     {error && <p role="alert" className="error">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {loading ? <p role="status">Загрузка…</p> : <>
-      <ReceiptForm products={products} warehouses={warehouses} onCreate={create} />
+      <DocumentForm products={products} warehouses={warehouses} onCreate={create} />
       <section className="card">
         <h2>Документы поступления</h2>
         {receipts.length ? <table>

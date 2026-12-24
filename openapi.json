@@ -58,6 +58,58 @@
         "title": "Error",
         "type": "object"
       },
+      "FinancialOperation": {
+        "properties": {
+          "amount_kopecks": {
+            "title": "Amount Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "operation_type": {
+            "title": "Operation Type",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "reversal_of_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversal Of Id"
+          },
+          "sale_line_id": {
+            "title": "Sale Line Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "operation_type",
+          "posting_date",
+          "source_date",
+          "sale_line_id",
+          "amount_kopecks",
+          "reversal_of_id"
+        ],
+        "title": "FinancialOperation",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -355,6 +407,215 @@
         "title": "ReceiptLineCreate",
         "type": "object"
       },
+      "Sale": {
+        "properties": {
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SaleLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "marketplace_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Marketplace Id",
+            "type": "integer"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "revenue_kopecks": {
+            "title": "Revenue Kopecks",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_date",
+          "posting_date",
+          "warehouse_id",
+          "marketplace_id",
+          "lines",
+          "id",
+          "revenue_kopecks",
+          "cost_kopecks"
+        ],
+        "title": "Sale",
+        "type": "object"
+      },
+      "SaleAllocation": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "quantity",
+          "cost_kopecks"
+        ],
+        "title": "SaleAllocation",
+        "type": "object"
+      },
+      "SaleCreate": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SaleLineCreate"
+            },
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "marketplace_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Marketplace Id",
+            "type": "integer"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_date",
+          "posting_date",
+          "warehouse_id",
+          "marketplace_id",
+          "lines"
+        ],
+        "title": "SaleCreate",
+        "type": "object"
+      },
+      "SaleLine": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/SaleAllocation"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "product_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "revenue_kopecks": {
+            "title": "Revenue Kopecks",
+            "type": "integer"
+          },
+          "unit_price_kopecks": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Unit Price Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "unit_price_kopecks",
+          "id",
+          "revenue_kopecks",
+          "cost_kopecks",
+          "allocations"
+        ],
+        "title": "SaleLine",
+        "type": "object"
+      },
+      "SaleLineCreate": {
+        "properties": {
+          "product_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "unit_price_kopecks": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Unit Price Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "unit_price_kopecks"
+        ],
+        "title": "SaleLineCreate",
+        "type": "object"
+      },
       "StockBalance": {
         "properties": {
           "as_of": {
@@ -428,6 +689,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/financial-operations": {
+      "get": {
+        "operationId": "financial_operations_api_financial_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialOperation"
+                  },
+                  "title": "Response Financial Operations Api Financial Operations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Financial Operations",
+        "tags": [
+          "Продажи и финансовые проводки"
+        ]
+      }
+    },
     "/api/marketplaces": {
       "get": {
         "operationId": "marketplaces_api_marketplaces_get",
@@ -724,6 +1010,142 @@
         "summary": "Receipt",
         "tags": [
           "Складской учёт"
+        ]
+      }
+    },
+    "/api/sales": {
+      "get": {
+        "operationId": "sales_api_sales_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Sale"
+                  },
+                  "title": "Response Sales Api Sales Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sales",
+        "tags": [
+          "Продажи и финансовые проводки"
+        ]
+      },
+      "post": {
+        "operationId": "create_sale_api_sales_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sale"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Sale",
+        "tags": [
+          "Продажи и финансовые проводки"
+        ]
+      }
+    },
+    "/api/sales/{sale_id}": {
+      "get": {
+        "operationId": "sale_api_sales__sale_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sale_id",
+            "required": true,
+            "schema": {
+              "title": "Sale Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sale"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sale",
+        "tags": [
+          "Продажи и финансовые проводки"
         ]
       }
     },

@@ -1,8 +1,21 @@
 import { useState } from 'react';
 import Catalog from './Catalog';
 import { Receipts, Stock } from './Inventory';
+import Sales from './Sales';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
+
+function Operations() {
+  const [operation, setOperation] = useState('Поступления');
+  return <div className="section-stack">
+    <div className="form-row" aria-label="Виды операций">
+      {['Поступления', 'Продажи'].map((name) => <button key={name}
+        className={operation === name ? undefined : 'secondary'} aria-pressed={operation === name}
+        onClick={() => setOperation(name)}>{name}</button>)}
+    </div>
+    {operation === 'Поступления' ? <Receipts /> : <Sales />}
+  </div>;
+}
 
 export default function App() {
   const [section, setSection] = useState('Справочники');
@@ -15,7 +28,7 @@ export default function App() {
       </nav>
     </aside>
     <main>
-      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Receipts /> : section === 'Остатки' ? <Stock /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
+      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Operations /> : section === 'Остатки' ? <Stock /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
     </main>
   </div>;
 }
