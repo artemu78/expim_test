@@ -14,12 +14,15 @@ aside { padding: 28px 16px; background: #182b3c; color: #e4e9ef; }
 nav { display: grid; gap: 6px; }
 button { cursor: pointer; border: 0; border-radius: 6px; padding: 10px 15px; background: #236e65; color: white; font: inherit; font-weight: 600; }
 nav button { background: transparent; color: inherit; text-align: left; }
+button:has(> svg) { display: inline-flex; align-items: center; gap: 9px; }
+button > svg { flex-shrink: 0; }
+nav button:hover { background: #294354; }
 nav button[aria-current] { background: #365266; }
 main { padding: 36px; min-width: 0; }
 h1 { margin: 0 0 22px; font-size: 30px; }
 h2 { margin: 0 0 16px; font-size: 19px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 1200px; }
-.card { background: white; border: 1px solid #dfe5ec; border-radius: 10px; padding: 24px; }
+.card { background: white; border: 1px solid #dfe5ec; border-radius: 10px; padding: 24px; overflow-x: auto; }
 .wide { grid-column: 1 / -1; }
 form { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 label { font-size: 13px; font-weight: 600; flex: 1; min-width: 120px; }
@@ -30,16 +33,17 @@ th { font-size: 13px; color: #526476; }
 .muted { color: #637587; }
 .error { background: #fff0ef; border: 1px solid #edc0b9; padding: 12px; color: #8d2924; border-radius: 6px; }
 @media (max-width: 780px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   aside { padding: 15px; }
   .brand span { margin-bottom: 8px; }
-  nav { display: flex; overflow: auto; }
+  nav { display: flex; flex-wrap: wrap; }
+  nav button { padding-inline: 8px; font-size: 14px; gap: 6px; }
   main { padding: 20px; }
   .grid { grid-template-columns: 1fr; }
 }
-.section-stack { display: grid; gap: 18px; max-width: 1200px; }
+.section-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 1200px; }
 .section-stack h1 { margin-bottom: 0; }
-.document-form { display: grid; align-items: stretch; margin: 0; }
+.document-form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; margin: 0; }
 .form-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .secondary { background: #e8eff3; color: #233344; }
 button:disabled { opacity: .6; cursor: wait; }
