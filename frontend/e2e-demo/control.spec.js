@@ -62,6 +62,21 @@ test('control example overview, group totals, period and FIFO drilldown', async 
   }
 });
 
+test('switching directly between sales in the cost report shows the selected FIFO allocations', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await selectPeriod(page, '2026-12-01', '2026-12-31');
+  await page.getByRole('button', { name: /^Себестоимость 4\s000,00/ }).click();
+  await page.getByRole('button', { name: '№ 1', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Продажа № 1, строка № 1' })).toBeVisible();
+  await page.getByRole('button', { name: '№ 2', exact: true }).click();
+  expect(errors).toEqual([]);
+  await expect(page.getByRole('heading', { name: 'Продажа № 2, строка № 2' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Итого 1 1\s000,00 ₽/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Обзор' })).toBeVisible();
+});
+
 test('new receipt and sale persist after reloading the application', async ({ page, request }) => {
   const product = (await (await request.get('/api/products')).json()).find(row => row.name === 'Товар А');
   const warehouse = (await (await request.get('/api/warehouses')).json())[0];

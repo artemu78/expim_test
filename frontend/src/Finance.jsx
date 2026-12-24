@@ -120,8 +120,24 @@ function GroupTable({ title, rows, totals, choose }) {
   </section>;
 }
 
-function SaleDetail({ selected, lineId }) {
+function SaleDetail({ saleId, lineId }) {
+  const [selected, setSelected] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api('sales/' + saleId).then((sale) => {
+      if (active) setSelected(sale);
+    }).catch((err) => {
+      if (active) setError(err.message);
+    });
+    return () => { active = false; };
+  }, [saleId]);
+
+  if (error) return <p role="alert" className="error">{error}</p>;
+  if (!selected) return <p role="status">Загрузка продажи…</p>;
   const line = selected.lines.find((item) => item.id === lineId);
+  if (!line) return <p role="alert" className="error">Строка № {lineId} не найдена в продаже № {saleId}.</p>;
   return <section className="card">
     <h2>Продажа № {selected.id}, строка № {line.id}</h2>
     <p>Исходная дата {selected.source_date} · проводка {selected.posting_date} · количество {line.quantity} · выручка {rubles(line.revenue_kopecks)}</p>
@@ -143,9 +159,6 @@ export default function Finance() {
   const [detail, setDetail] = useState(null);
   const detailHeading = useRef(null);
   const [selection, setSelection] = useState(null);
-  const [saleDetail, setSaleDetail] = useState(null);
-  const [saleLoading, setSaleLoading] = useState(false);
-  const [saleError, setSaleError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -165,21 +178,6 @@ export default function Finance() {
   }, [period]);
 
   useEffect(() => {
-    let active = true;
-    setSaleDetail(null);
-    setSaleError('');
-    setSaleLoading(Boolean(selection));
-    if (selection) api('sales/' + selection.sale_id).then((sale) => {
-      if (active) setSaleDetail(sale);
-    }).catch((err) => {
-      if (active) setSaleError(err.message);
-    }).finally(() => {
-      if (active) setSaleLoading(false);
-    });
-    return () => { active = false; };
-  }, [selection]);
-
-  useEffect(() => {
     if (detail) {
       detailHeading.current.focus({ preventScroll: true });
       detailHeading.current.scrollIntoView?.({ block: 'start' });
@@ -189,7 +187,6 @@ export default function Finance() {
   function choose(detail) {
     setDetail(detail);
     setSelection(null);
-    setSaleDetail(null);
   }
 
   function closeDetail() {
@@ -252,9 +249,7 @@ export default function Finance() {
           <Totals colSpan={5} values={[rubles(sum(operations, 'amount_kopecks')), null]} />
         </table> : <p>Нет проводок.</p>}
       </section>}
-      {saleLoading && <p role="status">Загрузка продажи…</p>}
-      {saleError && <p role="alert" className="error">{saleError}</p>}
-      {saleDetail && <SaleDetail selected={saleDetail} lineId={selection.sale_line_id} />}
+      {selection && <SaleDetail key={selection.sale_id} saleId={selection.sale_id} lineId={selection.sale_line_id} />}
       <GroupTable title="По товарам" rows={report.by_product} totals={report.totals}
         choose={(row, origin) => choose({ title: 'Прибыль — ' + row.name, origin, filter: (op) => op.product_id === row.id })} />
       <GroupTable title="По площадкам" rows={report.by_marketplace} totals={report.totals}
