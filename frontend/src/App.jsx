@@ -5,6 +5,7 @@ import Sales from './Sales';
 import Transfers from './Transfers';
 import Returns from './Returns';
 import Finance from './Finance';
+import Corrections from './Corrections';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
 
@@ -12,11 +13,11 @@ function Operations() {
   const [operation, setOperation] = useState('Поступления');
   return <div className="section-stack">
     <div className="form-row" aria-label="Виды операций">
-      {['Поступления', 'Продажи', 'Перемещения', 'Возвраты'].map((name) => <button key={name}
+      {['Поступления', 'Продажи', 'Перемещения', 'Возвраты', 'Исправления'].map((name) => <button key={name}
         className={operation === name ? undefined : 'secondary'} aria-pressed={operation === name}
         onClick={() => setOperation(name)}>{name}</button>)}
     </div>
-    {operation === 'Поступления' ? <Receipts /> : operation === 'Продажи' ? <Sales /> : operation === 'Перемещения' ? <Transfers /> : <Returns />}
+    {operation === 'Поступления' ? <Receipts /> : operation === 'Продажи' ? <Sales /> : operation === 'Перемещения' ? <Transfers /> : operation === 'Возвраты' ? <Returns /> : <Corrections />}
   </div>;
 }
 

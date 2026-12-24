@@ -72,8 +72,13 @@ router = APIRouter(prefix="/api", tags=["Расходы и отчётность"
 
 
 def post_expense(db, item: ExpenseCreate):
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
     if db.execute("SELECT 1 FROM sale_lines WHERE id = ?", (item.sale_line_id,)).fetchone() is None:
         raise HTTPException(404, "Строка продажи не найдена.")
+    if db.execute("""SELECT 1 FROM corrections c JOIN sale_lines l ON l.sale_id = c.original_id
+        WHERE c.kind = 'sales' AND l.id = ?""", (item.sale_line_id,)).fetchone():
+        raise HTTPException(409, "Продажа исправлена; используйте действующую строку продажи.")
     operation_id = write_financial_operation(
         db, item.operation_type, item.source_date, item.posting_date,
         item.sale_line_id, -item.amount_kopecks,
@@ -81,7 +86,7 @@ def post_expense(db, item: ExpenseCreate):
     return dict(db.execute("SELECT * FROM financial_operations WHERE id = ?", (operation_id,)).fetchone())
 
 
-@router.post("/expenses", response_model=FinancialOperation, status_code=201, responses={404: {"model": Error}})
+@router.post("/expenses", response_model=FinancialOperation, status_code=201, responses={404: {"model": Error}, 409: {"model": Error}})
 def create_expense(request: Request, item: ExpenseCreate):
     with connect(request.app.state.db_path) as db:
         return post_expense(db, item)

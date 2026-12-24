@@ -30,14 +30,14 @@ function blankLine() {
   return { product_id: '', quantity: '1', price: '' };
 }
 
-export function DocumentForm({ products, warehouses, marketplaces, transferring = false, onCreate }) {
+export function DocumentForm({ products, warehouses, marketplaces, transferring = false, original, onCreate }) {
   const selling = Boolean(marketplaces);
-  const [marketplace, setMarketplace] = useState('');
-  const [warehouse, setWarehouse] = useState('');
+  const [marketplace, setMarketplace] = useState(original ? String(original.marketplace_id ?? '') : '');
+  const [warehouse, setWarehouse] = useState(original ? String(original.warehouse_id) : '');
   const [destination, setDestination] = useState('');
-  const [sourceDate, setSourceDate] = useState(today);
-  const [postingDate, setPostingDate] = useState(today);
-  const [lines, setLines] = useState([blankLine()]);
+  const [sourceDate, setSourceDate] = useState(original?.source_date ?? today());
+  const [postingDate, setPostingDate] = useState(original && original.posting_date > today() ? original.posting_date : today());
+  const [lines, setLines] = useState(original ? original.lines.map(line => ({ product_id: String(line.product_id), quantity: String(line.quantity), price: String((line.unit_price_kopecks ?? line.unit_cost_kopecks) / 100) })) : [blankLine()]);
   const [saving, setSaving] = useState(false);
 
   function changeLine(index, field, value) {
@@ -45,7 +45,7 @@ export function DocumentForm({ products, warehouses, marketplaces, transferring 
   }
 
   return <section className="card">
-    <h2>{transferring ? 'Новое перемещение' : selling ? 'Новая продажа' : 'Новое поступление'}</h2>
+    <h2>{original ? 'Исправленные данные' : transferring ? 'Новое перемещение' : selling ? 'Новая продажа' : 'Новое поступление'}</h2>
     <form className="document-form" onSubmit={async (event) => {
       event.preventDefault();
       setSaving(true);
@@ -69,8 +69,8 @@ export function DocumentForm({ products, warehouses, marketplaces, transferring 
         <ItemSelect label={transferring ? "Склад-источник" : selling ? "Склад продажи" : "Склад приёмки"} items={warehouses} value={warehouse} onChange={setWarehouse} />
         {transferring && <ItemSelect label="Склад назначения" items={warehouses} value={destination} onChange={setDestination} />}
         {selling && <ItemSelect label="Площадка" items={marketplaces} value={marketplace} onChange={setMarketplace} />}
-        {!transferring && <label>Исходная дата<input type="date" required value={sourceDate} onChange={(event) => setSourceDate(event.target.value)} /></label>}
-        <label>Дата проводки<input type="date" required min={transferring ? undefined : sourceDate} value={postingDate} onChange={(event) => setPostingDate(event.target.value)} /></label>
+        {!transferring && <label>Исходная дата<input type="date" required readOnly={Boolean(original)} value={sourceDate} onChange={(event) => setSourceDate(event.target.value)} /></label>}
+        <label>Дата проводки<input type="date" required min={original?.posting_date ?? (transferring ? undefined : sourceDate)} value={postingDate} onChange={(event) => setPostingDate(event.target.value)} /></label>
       </div>
       {lines.map((line, index) => <div className="form-row" key={index}>
         <ItemSelect label={'Товар ' + (index + 1)} items={products} value={line.product_id} onChange={(value) => changeLine(index, 'product_id', value)} />
@@ -80,7 +80,7 @@ export function DocumentForm({ products, warehouses, marketplaces, transferring 
       </div>)}
       <div className="form-row">
         <button type="button" className="secondary" onClick={() => setLines([...lines, blankLine()])}>Добавить строку</button>
-        <button type="submit" disabled={saving}>{saving ? 'Сохранение…' : transferring ? 'Провести перемещение' : selling ? 'Провести продажу' : 'Провести поступление'}</button>
+        <button type="submit" disabled={saving}>{saving ? 'Сохранение…' : original ? 'Сторнировать и исправить' : transferring ? 'Провести перемещение' : selling ? 'Провести продажу' : 'Провести поступление'}</button>
       </div>
     </form>
   </section>;

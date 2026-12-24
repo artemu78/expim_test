@@ -45,6 +45,61 @@
         "title": "BatchBalance",
         "type": "object"
       },
+      "Correction": {
+        "properties": {
+          "financial_reversals": {
+            "items": {
+              "$ref": "#/components/schemas/FinancialOperation"
+            },
+            "title": "Financial Reversals",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "sales",
+              "receipts",
+              "expenses"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "original_id": {
+            "title": "Original Id",
+            "type": "integer"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "replacement_id": {
+            "title": "Replacement Id",
+            "type": "integer"
+          },
+          "stock_reversals": {
+            "items": {
+              "$ref": "#/components/schemas/ReverseMovement"
+            },
+            "title": "Stock Reversals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "original_id",
+          "replacement_id",
+          "posting_date",
+          "stock_reversals",
+          "financial_reversals"
+        ],
+        "title": "Correction",
+        "type": "object"
+      },
       "Error": {
         "properties": {
           "detail": {
@@ -902,6 +957,50 @@
         "title": "ReturnMovement",
         "type": "object"
       },
+      "ReverseMovement": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "operation_id": {
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "quantity_delta": {
+            "title": "Quantity Delta",
+            "type": "integer"
+          },
+          "reversal_of_id": {
+            "title": "Reversal Of Id",
+            "type": "integer"
+          },
+          "warehouse_id": {
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "warehouse_id",
+          "posting_date",
+          "quantity_delta",
+          "operation_id",
+          "reversal_of_id"
+        ],
+        "title": "ReverseMovement",
+        "type": "object"
+      },
       "Sale": {
         "properties": {
           "cost_kopecks": {
@@ -1424,6 +1523,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/corrections": {
+      "get": {
+        "operationId": "corrections_api_corrections_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Correction"
+                  },
+                  "title": "Response Corrections Api Corrections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Corrections",
+        "tags": [
+          "Исправления"
+        ]
+      }
+    },
     "/api/expenses": {
       "get": {
         "operationId": "expenses_api_expenses_get",
@@ -1509,6 +1633,16 @@
             },
             "description": "Not Found"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1523,6 +1657,78 @@
         "summary": "Create Expense",
         "tags": [
           "Расходы и отчётность"
+        ]
+      }
+    },
+    "/api/expenses/{original_id}/correct": {
+      "post": {
+        "operationId": "expense_correction_api_expenses__original_id__correct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "original_id",
+            "required": true,
+            "schema": {
+              "title": "Original Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Correction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Expense Correction",
+        "tags": [
+          "Исправления"
         ]
       }
     },
@@ -1851,6 +2057,78 @@
         ]
       }
     },
+    "/api/receipts/{original_id}/correct": {
+      "post": {
+        "operationId": "receipt_correction_api_receipts__original_id__correct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "original_id",
+            "required": true,
+            "schema": {
+              "title": "Original Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Correction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receipt Correction",
+        "tags": [
+          "Исправления"
+        ]
+      }
+    },
     "/api/receipts/{receipt_id}": {
       "get": {
         "operationId": "receipt_api_receipts__receipt_id__get",
@@ -2120,6 +2398,78 @@
         "summary": "Create Sale",
         "tags": [
           "Продажи и финансовые проводки"
+        ]
+      }
+    },
+    "/api/sales/{original_id}/correct": {
+      "post": {
+        "operationId": "sale_correction_api_sales__original_id__correct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "original_id",
+            "required": true,
+            "schema": {
+              "title": "Original Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Correction"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sale Correction",
+        "tags": [
+          "Исправления"
         ]
       }
     },

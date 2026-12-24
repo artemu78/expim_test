@@ -7,6 +7,7 @@ export default function Returns() {
   const [warehouses, setWarehouses] = useState([]);
   const [sales, setSales] = useState([]);
   const [returns, setReturns] = useState([]);
+  const [corrections, setCorrections] = useState([]);
   const [lineId, setLineId] = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [sourceDate, setSourceDate] = useState(today);
@@ -18,16 +19,17 @@ export default function Returns() {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    Promise.all([api('products'), api('warehouses'), api('sales'), api('returns')])
-      .then(([items, locations, documents, returned]) => {
+    Promise.all([api('products'), api('warehouses'), api('sales'), api('returns'), api('corrections')])
+      .then(([items, locations, documents, returned, corrected]) => {
         setProducts(items);
         setWarehouses(locations);
         setSales(documents);
         setReturns(returned);
+        setCorrections(corrected);
       }).catch((err) => setError(err.message)).finally(() => setLoading(false));
   }, []);
 
-  const available = sales.flatMap((sale) => sale.lines.map(line => ({
+  const available = sales.filter(sale => !corrections.some(c => c.kind === 'sales' && c.original_id === sale.id)).flatMap((sale) => sale.lines.map(line => ({
     ...line, saleId: sale.id, saleSourceDate: sale.source_date, salePostingDate: sale.posting_date,
   }))).filter(line => !returns.some(document => document.sale_line_id === line.id));
   const line = available.find(item => String(item.id) === lineId);

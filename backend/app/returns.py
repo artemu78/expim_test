@@ -81,6 +81,8 @@ def post_return(db, item: ReturnCreate):
         raise HTTPException(404, "Склад не найден.")
     if db.execute("SELECT 1 FROM returns WHERE sale_line_id = ?", (item.sale_line_id,)).fetchone():
         raise HTTPException(409, "Строка продажи уже полностью возвращена.")
+    if db.execute("SELECT 1 FROM corrections WHERE kind = 'sales' AND original_id = ?", (row['sale_id'],)).fetchone():
+        raise HTTPException(409, "Продажа исправлена; используйте действующую строку продажи.")
     sale = read_sale(db, row["sale_id"])
     if item.source_date.isoformat() < sale["source_date"] or item.posting_date.isoformat() < sale["posting_date"]:
         raise HTTPException(422, "Дата возврата не может быть раньше соответствующей даты продажи.")
