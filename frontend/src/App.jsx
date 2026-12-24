@@ -23,7 +23,7 @@ function Operations() {
 }
 
 export default function App() {
-  const [section, setSection] = useState('Справочники');
+  const [section, setSection] = useState('Обзор');
   return <div className="layout">
     <aside>
       <div className="brand">expim<span>Управленческий учёт</span></div>

@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('catalog creation and reload through the real API', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Обзор', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Справочники' }).click();
   const suffix = Date.now();
   const product = 'Товар ' + suffix;
   const warehouse = 'Склад ' + suffix;
@@ -26,6 +28,7 @@ test('catalog creation and reload through the real API', async ({ page }) => {
   await page.getByRole('button', { name: 'Добавить соответствие' }).click();
   await expect(page.getByRole('alert')).toContainText('У товара уже есть соответствие');
   await page.reload();
+  await page.getByRole('button', { name: 'Справочники' }).click();
   await expect(page.getByRole('table').first().getByRole('cell', { name: product })).toBeVisible();
   await expect(page.getByRole('cell', { name: warehouse })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Ozon' + suffix })).toBeVisible();
