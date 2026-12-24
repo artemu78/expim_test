@@ -23,18 +23,22 @@ test('control example overview, group totals, period and FIFO drilldown', async 
   await page.goto('/');
   await selectPeriod(page, '2026-12-01', '2026-12-31');
   await expectTotals(page, december);
+  await expect(page.getByRole('row', { name: /Итого 6\s900,00 ₽ 4\s000,00 ₽ 1\s290,00 ₽ 1\s610,00 ₽$/ })).toHaveCount(2);
   for (const [group, profit] of [['Товар А', '850'], ['Товар Б', '760'], ['Ozon', '1\\s410'], ['Wildberries', '200']]) {
     await expect(page.getByRole('button', { name: 'Прибыль — ' + group, exact: true })).toHaveText(new RegExp(profit + ',00'));
   }
   await page.getByRole('button', { name: /^Себестоимость 4\s000,00/ }).click();
+  await expect(page.getByRole('row', { name: /Итого -4\s000,00 ₽/ })).toBeVisible();
   await page.getByRole('row').filter({ hasText: '2026-12-05' }).filter({ hasText: 'Себестоимость' }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Списание по партиям (FIFO)' })).toBeVisible();
   const fifo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Списание по партиям (FIFO)' }) });
-  await expect(fifo.getByRole('row')).toHaveCount(3);
+  await expect(fifo.locator('tbody tr')).toHaveCount(2);
+  await expect(fifo.getByRole('row', { name: /Итого 2 1\s800,00 ₽/ })).toBeVisible();
   await expect(fifo.getByRole('cell', { name: '800,00 ₽', exact: true })).toBeVisible();
   await expect(fifo.getByRole('cell', { name: /1\s000,00 ₽/ })).toBeVisible();
   await selectPeriod(page, '2026-12-06', '2026-12-06');
   await expectTotals(page, { Выручка: '1\\s500', Себестоимость: '1\\s000', 'Прочие расходы': '300', Прибыль: '200', 'Стоимость запасов': '4\\s000' });
+  await expect(page.getByRole('row', { name: /Итого 1\s500,00 ₽ 1\s000,00 ₽ 300,00 ₽ 200,00 ₽$/ })).toHaveCount(2);
 });
 
 test('new receipt and sale persist after reloading the application', async ({ page, request }) => {

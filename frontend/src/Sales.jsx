@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, post } from './api';
 import { Expenses } from './Finance';
 import { DocumentForm, nameOf, rubles } from './Inventory';
+import Totals, { sum } from './Totals';
 
 export default function Sales() {
   const [products, setProducts] = useState([]);
@@ -63,6 +64,7 @@ export default function Sales() {
             <td>{nameOf(marketplaces, document.marketplace_id)}</td><td>{nameOf(warehouses, document.warehouse_id)}</td>
             <td>{rubles(document.revenue_kopecks)}</td><td>{rubles(document.cost_kopecks)}</td>
           </tr>)}</tbody>
+          <Totals colSpan={5} values={[rubles(sum(sales, 'revenue_kopecks')), rubles(sum(sales, 'cost_kopecks'))]} />
         </table> : <p className="muted">Продаж пока нет.</p>}
       </section>
       {selected && <section className="card">
@@ -74,6 +76,7 @@ export default function Sales() {
             <td>{nameOf(products, line.product_id)}</td><td>{line.quantity}</td><td>{rubles(line.unit_price_kopecks)}</td>
             <td>{rubles(line.revenue_kopecks)}</td><td>{rubles(line.cost_kopecks)}</td>
           </tr>)}</tbody>
+          <Totals values={[sum(selected.lines, 'quantity'), null, rubles(selected.revenue_kopecks), rubles(selected.cost_kopecks)]} />
         </table>
         <h2>Списание по партиям (FIFO)</h2>
         <table>
@@ -82,6 +85,7 @@ export default function Sales() {
             <td>{index + 1}</td><td>{nameOf(products, line.product_id)}</td><td>№ {allocation.batch_id}</td>
             <td>{allocation.quantity}</td><td>{rubles(allocation.cost_kopecks)}</td>
           </tr>))}</tbody>
+          <Totals colSpan={3} values={[sum(selected.lines, 'quantity'), rubles(selected.cost_kopecks)]} />
         </table>
       </section>}
       {selected && <Expenses key={selected.id} sale={selected} products={products} />}

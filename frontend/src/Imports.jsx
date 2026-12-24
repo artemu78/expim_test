@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
+import Totals, { sum } from './Totals';
 
 const STATUS = { processed: 'Проведено', error: 'Ошибка', pending: 'Ожидает' };
 const MARKETPLACE = { ozon: 'Ozon', wb: 'Wildberries' };
@@ -20,10 +21,12 @@ function VersionDetails({ version }) {
       <h3>Складские движения</h3>
       <table><thead><tr><th>№</th><th>Партия</th><th>Склад</th><th>Дата</th><th>Количество</th><th>Сторно №</th></tr></thead>
         <tbody>{version.stock_movements.map(row => <tr key={row.id}><td>{row.id}</td><td>{row.batch_id}</td><td>{row.warehouse_id}</td><td>{row.posting_date}</td><td>{row.quantity_delta}</td><td>{row.reversal_of_id ?? '—'}</td></tr>)}</tbody>
+        <Totals colSpan={4} values={[sum(version.stock_movements, 'quantity_delta'), null]} />
       </table>
       <h3>Финансовые проводки</h3>
       <table><thead><tr><th>№</th><th>Тип</th><th>Строка продажи</th><th>Дата</th><th>Сумма, ₽</th><th>Сторно №</th></tr></thead>
         <tbody>{version.financial_operations.map(row => <tr key={row.id}><td>{row.id}</td><td>{OPERATION[row.operation_type]}</td><td>{row.sale_line_id}</td><td>{row.posting_date}</td><td>{rubles(row.amount_kopecks)}</td><td>{row.reversal_of_id ?? '—'}</td></tr>)}</tbody>
+        <Totals colSpan={4} values={[rubles(sum(version.financial_operations, 'amount_kopecks')), null]} />
       </table>
     </>}
   </section>;

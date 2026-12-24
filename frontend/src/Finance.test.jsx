@@ -59,7 +59,7 @@ test('expenses post total amount to selected sale line and display signed amount
   await user.type(screen.getByLabelText('Расход на всю строку, ₽'), '150.01');
   await user.click(screen.getByRole('button', { name: 'Провести расход' }));
   expect(await screen.findByText('Расход проведён.')).toBeTruthy();
-  expect(screen.getByText(/-150,01/)).toBeTruthy();
+  expect(screen.getByRole('row', { name: /Итого -150,01/ })).toBeTruthy();
   expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ operation_type: 'advertising',
     source_date: '2026-12-05', posting_date: '2026-12-05', sale_line_id: 9, amount_kopecks: 15001 });
 });

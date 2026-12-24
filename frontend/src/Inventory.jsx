@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
+import Totals, { sum } from './Totals';
 
 export function today() {
   const local = new Date();
@@ -86,6 +87,10 @@ export function DocumentForm({ products, warehouses, marketplaces, transferring 
   </section>;
 }
 
+function receiptValue(document) {
+  return document.lines.reduce((total, line) => total + line.quantity * line.unit_cost_kopecks, 0);
+}
+
 export function Receipts() {
   const [products, setProducts] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
@@ -141,8 +146,9 @@ export function Receipts() {
             <td><button className="secondary" onClick={() => select(document.id)}>№ {document.id}</button></td>
             <td>{document.source_date}</td><td>{document.posting_date}</td>
             <td>{nameOf(warehouses, document.warehouse_id)}</td>
-            <td>{rubles(document.lines.reduce((sum, line) => sum + line.quantity * line.unit_cost_kopecks, 0))}</td>
+            <td>{rubles(receiptValue(document))}</td>
           </tr>)}</tbody>
+          <Totals colSpan={4} values={[rubles(receipts.reduce((total, document) => total + receiptValue(document), 0))]} />
         </table> : <p className="muted">Поступлений пока нет.</p>}
       </section>
       {selected && <section className="card">
@@ -153,6 +159,7 @@ export function Receipts() {
             <td>№ {line.id}</td><td>{nameOf(products, line.product_id)}</td><td>{line.quantity}</td>
             <td>{rubles(line.unit_cost_kopecks)}</td><td>{rubles(line.quantity * line.unit_cost_kopecks)}</td>
           </tr>)}</tbody>
+          <Totals colSpan={2} values={[sum(selected.lines, 'quantity'), null, rubles(receiptValue(selected))]} />
         </table>
       </section>}
     </>}
@@ -215,6 +222,7 @@ export function Stock() {
           <tbody>{stock.products.map((item) => <tr key={item.product_id}>
             <td>{nameOf(products, item.product_id)}</td><td>{item.quantity}</td><td>{rubles(item.value_kopecks)}</td>
           </tr>)}</tbody>
+          <Totals values={[sum(stock.products, 'quantity'), rubles(stock.total_value_kopecks)]} />
         </table> : <p className="muted">На выбранную дату остатков нет.</p>}
       </>}
     </section>
@@ -225,6 +233,7 @@ export function Stock() {
           <td>№ {batch.batch_id}</td><td>№ {batch.receipt_id}</td><td>{nameOf(products, batch.product_id)}</td>
           <td>{batch.source_date}</td><td>{batch.quantity}</td><td>{rubles(batch.unit_cost_kopecks)}</td><td>{rubles(batch.value_kopecks)}</td>
         </tr>))}</tbody>
+        <Totals colSpan={4} values={[sum(stock.products, 'quantity'), null, rubles(stock.total_value_kopecks)]} />
       </table>
     </section>}
   </div>;

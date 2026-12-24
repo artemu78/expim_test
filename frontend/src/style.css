@@ -30,6 +30,7 @@ input, select { font: inherit; display: block; width: 100%; padding: 9px; margin
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 10px 8px; border-bottom: 1px solid #e4e8ee; }
 th { font-size: 13px; color: #526476; }
+tfoot th, tfoot td { background: #eef4f7; border-top: 2px solid #d5e0e8; font-size: inherit; color: inherit; font-weight: 700; white-space: nowrap; }
 .muted { color: #637587; }
 .error { background: #fff0ef; border: 1px solid #edc0b9; padding: 12px; color: #8d2924; border-radius: 6px; }
 @media (max-width: 780px) {

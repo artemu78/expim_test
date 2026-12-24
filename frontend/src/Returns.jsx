@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
 import { nameOf, rubles, today } from './Inventory';
+import Totals, { sum } from './Totals';
+
+function movementValue(movement) {
+  return movement.quantity_delta * movement.unit_cost_kopecks;
+}
 
 export default function Returns() {
   const [products, setProducts] = useState([]);
@@ -92,6 +97,7 @@ export default function Returns() {
             <td>№ {document.sale_line_id}</td><td>{nameOf(warehouses, document.warehouse_id)}</td>
             <td>{document.posting_date}</td><td>{document.quantity}</td>
           </tr>)}</tbody>
+          <Totals colSpan={4} values={[sum(returns, 'quantity')]} />
         </table> : <p className="muted">Возвратов пока нет.</p>}
       </section>
       {selected && <section className="card">
@@ -102,8 +108,12 @@ export default function Returns() {
         <table><thead><tr><th>Движение</th><th>Партия</th><th>Количество</th><th>Стоимость</th></tr></thead>
           <tbody>{selected.movements.map(movement => <tr key={movement.id}>
             <td>№ {movement.id}</td><td>№ {movement.batch_id}</td><td>+{movement.quantity_delta}</td>
-            <td>{rubles(movement.quantity_delta * movement.unit_cost_kopecks)}</td>
+            <td>{rubles(movementValue(movement))}</td>
           </tr>)}</tbody>
+          <Totals colSpan={2} values={[
+            sum(selected.movements, 'quantity_delta'),
+            rubles(selected.movements.reduce((total, movement) => total + movementValue(movement), 0)),
+          ]} />
         </table>
         <h3>Финансовые проводки</h3>
         <table><thead><tr><th>Проводка</th><th>Вид</th><th>Сумма</th></tr></thead>
@@ -111,6 +121,7 @@ export default function Returns() {
             <td>№ {operation.id}</td><td>{operation.operation_type === 'revenue' ? 'Выручка' : 'Себестоимость'}</td>
             <td>{rubles(operation.amount_kopecks)}</td>
           </tr>)}</tbody>
+          <Totals colSpan={2} values={[rubles(sum(selected.financial_operations, 'amount_kopecks'))]} />
         </table>
       </section>}
     </>}

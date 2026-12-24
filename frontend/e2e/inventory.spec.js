@@ -32,6 +32,7 @@ test('multi-line receipt persists and inventory respects posting date', async ({
   await page.getByLabel('На дату').fill('2026-12-02');
   await expect(page.getByRole('heading', { name: /Стоимость запасов: 6\s800,00/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Остатки по партиям' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Итого 9 6\s800,00 ₽/ })).toHaveCount(2);
   await page.getByLabel('На дату').fill('2026-12-01');
   await expect(page.getByText('На выбранную дату остатков нет.')).toBeVisible();
 });

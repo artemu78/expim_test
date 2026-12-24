@@ -21,7 +21,7 @@ test('post expense, report period, financial drilldown and FIFO line', async ({ 
   await page.getByLabel('Расход на всю строку, ₽').fill('300');
   await page.getByRole('button', { name: 'Провести расход' }).click();
   await expect(page.getByText('Расход проведён.')).toBeVisible();
-  await expect(page.getByRole('cell', { name: /-300,00/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Итого -300,00/ })).toBeVisible();
   await page.getByRole('button', { name: 'Обзор' }).click();
   await page.getByLabel('Конец периода').fill('2030-12-06');
   await page.getByLabel('Начало периода').fill('2030-12-06');
@@ -30,6 +30,7 @@ test('post expense, report period, financial drilldown and FIFO line', async ({ 
   await expect(page.getByRole('button', { name: /Маржинальность 13,33/ })).toBeVisible();
   await page.getByRole('button', { name: /Прибыль — Товар финансового обзора/ }).click();
   await expect(page.getByRole('heading', { name: 'Детализация — Прибыль — Товар финансового обзора' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Итого 200,00/ })).toBeVisible();
   await page.getByRole('row').filter({ hasText: 'Себестоимость' }).filter({ hasText: 'Товар финансового обзора' }).getByRole('button').click();
   await expect(page.getByRole('heading', { name: 'Продажа № ' + sale.id + ', строка № ' + sale.lines[0].id })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Списание по партиям (FIFO)' })).toBeVisible();

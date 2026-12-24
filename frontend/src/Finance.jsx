@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
 import { nameOf, rubles, today, toKopecks } from './Inventory';
+import Totals, { sum } from './Totals';
 
 const operationNames = {
   revenue: 'Выручка', cogs: 'Себестоимость', commission: 'Комиссия',
@@ -75,6 +76,7 @@ export function Expenses({ sale, products }) {
     {expenses === null ? (!error && <p role="status">Загрузка расходов…</p>) : expenses.length ?
       <table><thead><tr><th>Вид</th><th>Исходная дата</th><th>Дата проводки</th><th>Сумма</th></tr></thead>
         <tbody>{expenses.map((item) => <tr key={item.id}><td>{operationNames[item.operation_type]}</td><td>{item.source_date}</td><td>{item.posting_date}</td><td>{rubles(item.amount_kopecks)}</td></tr>)}</tbody>
+        <Totals colSpan={3} values={[rubles(sum(expenses, 'amount_kopecks'))]} />
       </table> : <p className="muted">Расходов по строке пока нет.</p>}
   </section>;
 }
@@ -97,7 +99,7 @@ function displayMetric(key, value) {
   return rubles(value);
 }
 
-function GroupTable({ title, rows, choose }) {
+function GroupTable({ title, rows, totals, choose }) {
   return <section className="card">
     <h2>{title}</h2>
     {rows.length ? <table>
@@ -107,6 +109,10 @@ function GroupTable({ title, rows, choose }) {
         <td><button className="secondary" aria-label={'Прибыль — ' + row.name} onClick={() => choose(row)}>{rubles(row.profit_kopecks)}</button></td>
         <td>{displayMetric('margin_percent', row.margin_percent)}</td>
       </tr>)}</tbody>
+      <Totals values={[
+        rubles(totals.revenue_kopecks), rubles(totals.cost_kopecks),
+        rubles(totals.expenses_kopecks), rubles(totals.profit_kopecks), null,
+      ]} />
     </table> : <p className="muted">Нет финансовых операций.</p>}
   </section>;
 }
@@ -119,6 +125,7 @@ function SaleDetail({ selected, lineId }) {
     <h2>Списание по партиям (FIFO)</h2>
     <table><thead><tr><th>Исходная партия</th><th>Количество</th><th>Себестоимость</th></tr></thead>
       <tbody>{line.allocations.map((allocation) => <tr key={allocation.id}><td>№ {allocation.batch_id}</td><td>{allocation.quantity}</td><td>{rubles(allocation.cost_kopecks)}</td></tr>)}</tbody>
+      <Totals values={[sum(line.allocations, 'quantity'), rubles(sum(line.allocations, 'cost_kopecks'))]} />
     </table>
   </section>;
 }
@@ -173,6 +180,8 @@ export default function Finance() {
     setSelection(null);
   }
 
+  const operations = detail?.filter ? report.operations.filter(detail.filter) : [];
+
   return <div className="section-stack">
     <h1>Обзор</h1>
     <section className="card"><form onSubmit={(event) => {
@@ -195,8 +204,8 @@ export default function Finance() {
           <span>Стоимость запасов</span><strong>{rubles(report.stock_value_kopecks)}</strong>
         </button>
       </div>
-      <GroupTable title="По товарам" rows={report.by_product} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.product_id === row.id)} />
-      <GroupTable title="По площадкам" rows={report.by_marketplace} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.marketplace_id === row.id)} />
+      <GroupTable title="По товарам" rows={report.by_product} totals={report.totals} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.product_id === row.id)} />
+      <GroupTable title="По площадкам" rows={report.by_marketplace} totals={report.totals} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.marketplace_id === row.id)} />
       {detail && <section className="card">
         <h2>Детализация — {detail.title}</h2>
         {detail.stock ? report.stock_batches.length ? <table>
@@ -204,12 +213,14 @@ export default function Finance() {
           <tbody>{report.stock_batches.map((batch) => <tr key={batch.warehouse_id + '-' + batch.batch_id}>
             <td>№ {batch.batch_id}</td><td>{batch.product_name}</td><td>{batch.warehouse_name}</td><td>{batch.quantity}</td><td>{rubles(batch.value_kopecks)}</td>
           </tr>)}</tbody>
-        </table> : <p>Нет остатков.</p> : report.operations.filter(detail.filter).length ? <table>
+          <Totals colSpan={3} values={[sum(report.stock_batches, 'quantity'), rubles(report.stock_value_kopecks)]} />
+        </table> : <p>Нет остатков.</p> : operations.length ? <table>
           <thead><tr><th>Проводка</th><th>Дата</th><th>Вид</th><th>Товар</th><th>Площадка</th><th>Сумма</th><th>Строка продажи</th></tr></thead>
-          <tbody>{report.operations.filter(detail.filter).map((op) => <tr key={op.id}>
+          <tbody>{operations.map((op) => <tr key={op.id}>
             <td>№ {op.id}</td><td>{op.posting_date}</td><td>{operationNames[op.operation_type]}</td><td>{op.product_name}</td><td>{op.marketplace_name}</td><td>{rubles(op.amount_kopecks)}</td>
             <td><button className="secondary" onClick={() => setSelection(op)}>№ {op.sale_line_id}</button></td>
           </tr>)}</tbody>
+          <Totals colSpan={5} values={[rubles(sum(operations, 'amount_kopecks')), null]} />
         </table> : <p>Нет проводок.</p>}
       </section>}
       {saleLoading && <p role="status">Загрузка продажи…</p>}

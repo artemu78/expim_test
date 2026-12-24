@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
 import { DocumentForm, nameOf, rubles, today } from './Inventory';
+import Totals, { sum } from './Totals';
 
 function MovementTable({ movements, warehouses, products }) {
   return <table>
@@ -12,6 +13,7 @@ function MovementTable({ movements, warehouses, products }) {
       <td>{movement.quantity_delta > 0 ? '+' : ''}{movement.quantity_delta}</td>
       <td>{rubles(movement.unit_cost_kopecks)}</td><td>{movement.reversal_of_id ?? '—'}</td>
     </tr>)}</tbody>
+    <Totals colSpan={6} values={[sum(movements, 'quantity_delta'), null, null]} />
   </table>;
 }
 
@@ -129,6 +131,7 @@ export default function Transfers() {
             <tbody>{stock.products.map((item) => <tr key={item.product_id}>
               <td>{nameOf(products, item.product_id)}</td><td>{item.quantity}</td><td>{rubles(item.value_kopecks)}</td>
             </tr>)}</tbody>
+            <Totals values={[sum(stock.products, 'quantity'), rubles(stock.total_value_kopecks)]} />
           </table> : <p className="muted">Остатков нет.</p>}
         </div>)}
       </section>}
