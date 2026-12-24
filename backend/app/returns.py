@@ -38,6 +38,7 @@ class ReturnMovement(BaseModel):
 
 class Return(ReturnCreate):
     id: int
+    imported_operation_id: int | None = None
     sale_id: int
     product_id: int
     quantity: int

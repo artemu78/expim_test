@@ -48,3 +48,7 @@ button:disabled { opacity: .6; cursor: wait; }
 .metric span { display: block; color: #526476; font-size: 13px; }
 .metric strong { display: block; margin-top: 6px; font-size: 22px; }
 .metric:hover, .metric:focus-visible { border-color: #236e65; }
+
+textarea { font: 14px monospace; display: block; width: 100%; padding: 9px; margin-top: 5px; border: 1px solid #aebac7; border-radius: 5px; resize: vertical; }
+.checksum { overflow-wrap: anywhere; }
+pre { overflow: auto; }

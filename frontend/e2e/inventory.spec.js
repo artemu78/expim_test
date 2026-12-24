@@ -20,7 +20,7 @@ test('multi-line receipt persists and inventory respects posting date', async ({
   await page.getByLabel('Количество 3').fill('5');
   await page.getByLabel('Цена закупки, ₽ 3').fill('600');
   await page.getByRole('button', { name: 'Провести поступление' }).click();
-  await expect(page.getByRole('status')).toContainText('Поступление проведено');
+  await expect(page.getByRole('status').filter({ hasText: 'Поступление проведено' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Операции' }).click();
   const document = page.getByRole('row').filter({ hasText: 'Склад поступления' });
@@ -51,7 +51,7 @@ test('receipt to FIFO sale to saved stock and atomic insufficient stock rejectio
   await page.getByLabel('Количество 2').fill('3');
   await page.getByLabel('Цена закупки, ₽ 2').fill('1000');
   await page.getByRole('button', { name: 'Провести поступление' }).click();
-  await expect(page.getByRole('status')).toContainText('Поступление проведено');
+  await expect(page.getByRole('status').filter({ hasText: 'Поступление проведено' })).toBeVisible();
   await page.getByRole('button', { name: 'Продажи', exact: true }).click();
   await page.getByLabel('Склад продажи').selectOption(String(warehouse.id));
   await page.getByLabel('Площадка').selectOption({ label: 'Ozon' });
@@ -61,7 +61,7 @@ test('receipt to FIFO sale to saved stock and atomic insufficient stock rejectio
   await page.getByLabel('Количество 1').fill('2');
   await page.getByLabel('Цена продажи, ₽ 1').fill('1500');
   await page.getByRole('button', { name: 'Провести продажу' }).click();
-  await expect(page.getByRole('status')).toContainText('Продажа проведена');
+  await expect(page.getByRole('status').filter({ hasText: 'Продажа проведена' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Списание по партиям (FIFO)' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'Склад FIFO' })).toContainText(/3\s000,00.*1\s800,00/);
   await page.getByLabel('Товар 1').selectOption(String(product.id));

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
+import Imports from './Imports';
 
 export default function Accounting() {
   const [settings, setSettings] = useState(null);
@@ -43,5 +44,6 @@ export default function Accounting() {
       {error && <p role="alert" className="error">{error}</p>}
       {success && <p role="status">{success}</p>}
     </section>
+    <Imports />
   </div>;
 }

@@ -198,9 +198,31 @@
             "title": "Amount Kopecks",
             "type": "integer"
           },
+          "carried_from_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carried From Id"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imported_operation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported Operation Id"
           },
           "operation_type": {
             "title": "Operation Type",
@@ -395,6 +417,244 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ImportCreate": {
+        "properties": {
+          "external_operation_id": {
+            "minLength": 1,
+            "title": "External Operation Id",
+            "type": "string"
+          },
+          "marketplace": {
+            "enum": [
+              "ozon",
+              "wb"
+            ],
+            "title": "Marketplace",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketplace",
+          "external_operation_id",
+          "posting_date",
+          "payload"
+        ],
+        "title": "ImportCreate",
+        "type": "object"
+      },
+      "ImportExample": {
+        "properties": {
+          "marketplace": {
+            "enum": [
+              "ozon",
+              "wb"
+            ],
+            "title": "Marketplace",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "marketplace",
+          "payload"
+        ],
+        "title": "ImportExample",
+        "type": "object"
+      },
+      "ImportMovement": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "quantity_delta": {
+            "title": "Quantity Delta",
+            "type": "integer"
+          },
+          "reversal_of_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversal Of Id"
+          },
+          "warehouse_id": {
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "warehouse_id",
+          "posting_date",
+          "quantity_delta",
+          "reversal_of_id"
+        ],
+        "title": "ImportMovement",
+        "type": "object"
+      },
+      "ImportRetry": {
+        "properties": {
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "posting_date"
+        ],
+        "title": "ImportRetry",
+        "type": "object"
+      },
+      "ImportVersion": {
+        "properties": {
+          "can_retry": {
+            "title": "Can Retry",
+            "type": "boolean"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Correction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "external_operation_id": {
+            "minLength": 1,
+            "title": "External Operation Id",
+            "type": "string"
+          },
+          "financial_operations": {
+            "items": {
+              "$ref": "#/components/schemas/FinancialOperation"
+            },
+            "title": "Financial Operations",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "marketplace": {
+            "enum": [
+              "ozon",
+              "wb"
+            ],
+            "title": "Marketplace",
+            "type": "string"
+          },
+          "marketplace_id": {
+            "title": "Marketplace Id",
+            "type": "integer"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "payload_checksum": {
+            "title": "Payload Checksum",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "sale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "processed",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stock_movements": {
+            "items": {
+              "$ref": "#/components/schemas/ImportMovement"
+            },
+            "title": "Stock Movements",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "marketplace",
+          "external_operation_id",
+          "posting_date",
+          "payload",
+          "id",
+          "marketplace_id",
+          "version",
+          "payload_checksum",
+          "status",
+          "error",
+          "can_retry",
+          "sale",
+          "correction",
+          "stock_movements",
+          "financial_operations"
+        ],
+        "title": "ImportVersion",
+        "type": "object"
+      },
       "Mapping": {
         "properties": {
           "external_product_id": {
@@ -545,6 +805,17 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imported_operation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported Operation Id"
           },
           "lines": {
             "items": {
@@ -744,9 +1015,31 @@
             "title": "Amount Kopecks",
             "type": "integer"
           },
+          "carried_from_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carried From Id"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imported_operation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported Operation Id"
           },
           "marketplace_id": {
             "title": "Marketplace Id",
@@ -844,6 +1137,17 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imported_operation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported Operation Id"
           },
           "movements": {
             "items": {
@@ -1045,6 +1349,17 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imported_operation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported Operation Id"
           },
           "lines": {
             "items": {
@@ -1914,6 +2229,167 @@
         "summary": "Financial Report",
         "tags": [
           "Расходы и отчётность"
+        ]
+      }
+    },
+    "/api/imports": {
+      "get": {
+        "operationId": "versions_api_imports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportVersion"
+                  },
+                  "title": "Response Versions Api Imports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Versions",
+        "tags": [
+          "Имитационный импорт"
+        ]
+      },
+      "post": {
+        "operationId": "submit_api_imports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit",
+        "tags": [
+          "Имитационный импорт"
+        ]
+      }
+    },
+    "/api/imports/examples": {
+      "get": {
+        "operationId": "examples_api_imports_examples_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportExample"
+                  },
+                  "title": "Response Examples Api Imports Examples Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Examples",
+        "tags": [
+          "Имитационный импорт"
+        ]
+      }
+    },
+    "/api/imports/{version_id}/retry": {
+      "post": {
+        "operationId": "retry_api_imports__version_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "title": "Version Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRetry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry",
+        "tags": [
+          "Имитационный импорт"
         ]
       }
     },

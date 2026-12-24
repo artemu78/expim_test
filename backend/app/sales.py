@@ -48,6 +48,7 @@ class SaleLine(SaleLineCreate):
 
 class Sale(SaleCreate):
     id: int
+    imported_operation_id: int | None = None
     revenue_kopecks: int
     cost_kopecks: int
     lines: list[SaleLine]
@@ -62,13 +63,15 @@ class FinancialOperation(BaseModel):
     amount_kopecks: int
     reversal_of_id: int | None
     return_id: int | None
+    imported_operation_id: int | None = None
+    carried_from_id: int | None = None
 
 
 router = APIRouter(prefix="/api", tags=["Продажи и финансовые проводки"])
 
 
 def read_sale(db, sale_id: int):
-    sale = db.execute("SELECT id, source_date, posting_date, warehouse_id, marketplace_id FROM sales WHERE id = ?", (sale_id,)).fetchone()
+    sale = db.execute("SELECT id, source_date, posting_date, warehouse_id, marketplace_id, imported_operation_id FROM sales WHERE id = ?", (sale_id,)).fetchone()
     if sale is None:
         raise HTTPException(404, "Продажа не найдена.")
     lines = []
@@ -119,22 +122,22 @@ def fifo_allocations(db, warehouse_id: int, product_id: int, posting_date: date,
     raise HTTPException(409, f"Недостаточно товара № {product_id} на складе: не хватает {remaining} ед.")
 
 
-def write_financial_operation(db, operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id=None):
+def write_financial_operation(db, operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id=None, imported_operation_id=None, carried_from_id=None):
     if not -(2**63) <= amount_kopecks <= 2**63 - 1:
         raise HTTPException(422, "Сумма превышает допустимый диапазон.")
     return db.execute(
         """INSERT INTO financial_operations
-           (operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id)
-           VALUES (?, ?, ?, ?, ?, ?)""",
-        (operation_type, source_date.isoformat(), posting_date.isoformat(), sale_line_id, amount_kopecks, return_id),
+           (operation_type, source_date, posting_date, sale_line_id, amount_kopecks, return_id, imported_operation_id, carried_from_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (operation_type, source_date.isoformat(), posting_date.isoformat(), sale_line_id, amount_kopecks, return_id, imported_operation_id, carried_from_id),
     ).lastrowid
 
 
-def post_sale(db, item: SaleCreate):
+def post_sale(db, item: SaleCreate, imported_operation_id=None):
     require_open_period(db, item.posting_date)
     sale_id = db.execute(
-        "INSERT INTO sales (source_date, posting_date, warehouse_id, marketplace_id) VALUES (?, ?, ?, ?)",
-        (item.source_date.isoformat(), item.posting_date.isoformat(), item.warehouse_id, item.marketplace_id),
+        "INSERT INTO sales (source_date, posting_date, warehouse_id, marketplace_id, imported_operation_id) VALUES (?, ?, ?, ?, ?)",
+        (item.source_date.isoformat(), item.posting_date.isoformat(), item.warehouse_id, item.marketplace_id, imported_operation_id),
     ).lastrowid
     operation_id = uuid4().hex
     for line in item.lines:
@@ -157,8 +160,8 @@ def post_sale(db, item: SaleCreate):
                    VALUES (?, ?, ?, ?, ?, ?)""",
                 (batch_id, item.warehouse_id, item.posting_date.isoformat(), -quantity, operation_id, allocation_id),
             )
-        write_financial_operation(db, "revenue", item.source_date, item.posting_date, line_id, line.quantity * line.unit_price_kopecks)
-        write_financial_operation(db, "cogs", item.source_date, item.posting_date, line_id, -cost)
+        write_financial_operation(db, "revenue", item.source_date, item.posting_date, line_id, line.quantity * line.unit_price_kopecks, imported_operation_id=imported_operation_id)
+        write_financial_operation(db, "cogs", item.source_date, item.posting_date, line_id, -cost, imported_operation_id=imported_operation_id)
     return read_sale(db, sale_id)
 
 

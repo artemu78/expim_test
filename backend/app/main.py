@@ -8,6 +8,7 @@ from .catalog import router as catalog_router
 from .corrections import router as corrections_router
 from .db import database_path, migrate
 from .finance import router as finance_router
+from .imports import router as imports_router
 from .inventory import router as inventory_router
 from .returns import router as returns_router
 from .sales import router as sales_router
@@ -30,6 +31,7 @@ def create_app(path: Path | None = None) -> FastAPI:
     app.include_router(returns_router)
     app.include_router(corrections_router)
     app.include_router(accounting_router)
+    app.include_router(imports_router)
     return app
 
 

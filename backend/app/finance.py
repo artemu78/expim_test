@@ -72,7 +72,7 @@ class FinancialReport(BaseModel):
 router = APIRouter(prefix="/api", tags=["Расходы и отчётность"])
 
 
-def post_expense(db, item: ExpenseCreate):
+def post_expense(db, item: ExpenseCreate, imported_operation_id=None, carried_from_id=None):
     require_open_period(db, item.posting_date)
     if db.execute("SELECT 1 FROM sale_lines WHERE id = ?", (item.sale_line_id,)).fetchone() is None:
         raise HTTPException(404, "Строка продажи не найдена.")
@@ -81,7 +81,7 @@ def post_expense(db, item: ExpenseCreate):
         raise HTTPException(409, "Продажа исправлена; используйте действующую строку продажи.")
     operation_id = write_financial_operation(
         db, item.operation_type, item.source_date, item.posting_date,
-        item.sale_line_id, -item.amount_kopecks,
+        item.sale_line_id, -item.amount_kopecks, imported_operation_id=imported_operation_id, carried_from_id=carried_from_id,
     )
     return dict(db.execute("SELECT * FROM financial_operations WHERE id = ?", (operation_id,)).fetchone())
 

@@ -58,14 +58,14 @@ def reverse_stock(db, movements, posting_date):
              operation_id, row['id'], row['receipt_line_id'], row['sale_allocation_id']))
 
 
-def reverse_finance(db, row, posting_date):
+def reverse_finance(db, row, posting_date, imported_operation_id=None):
     if posting_date.isoformat() < row['posting_date']:
         raise HTTPException(409, 'Выберите дату исправления не раньше связанных финансовых проводок.')
     db.execute('''INSERT INTO financial_operations
-        (operation_type, source_date, posting_date, sale_line_id, amount_kopecks, reversal_of_id)
-        VALUES (?, ?, ?, ?, ?, ?)''',
+        (operation_type, source_date, posting_date, sale_line_id, amount_kopecks, reversal_of_id, imported_operation_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)''',
         (row['operation_type'], row['source_date'], posting_date.isoformat(), row['sale_line_id'],
-         -row['amount_kopecks'], row['id']))
+         -row['amount_kopecks'], row['id'], imported_operation_id))
 
 
 def movement_basis(kind):
@@ -102,7 +102,7 @@ def finish_correction(db, kind, original, replacement, posting_date):
     return read_correction(db, correction_id)
 
 
-def correct_sale(db, sale_id, item: SaleCreate):
+def correct_sale(db, sale_id, item: SaleCreate, imported_operation_id=None):
     require_open_period(db, item.posting_date)
     original = read_sale(db, sale_id)
     start_correction(db, 'sales', sale_id, original, item)
@@ -115,6 +115,13 @@ def correct_sale(db, sale_id, item: SaleCreate):
     # over to corresponding original product lines, rejecting ambiguous remapping.
     old_line_indexes = {line['id']: index for index, line in enumerate(original['lines'])}
     expenses = [row for row in active_finance if row['operation_type'] not in ('revenue', 'cogs')]
+    if imported_operation_id is not None:
+        if db.execute('''SELECT 1 FROM corrections c JOIN financial_operations f ON f.id = c.original_id
+            JOIN sale_lines l ON l.id = f.sale_line_id WHERE c.kind = 'expenses' AND l.sale_id = ?
+            AND f.imported_operation_id IS NOT NULL AND f.carried_from_id IS NULL''', (sale_id,)).fetchone():
+            raise HTTPException(409, 'Импортированный расход исправлен вручную; повторный импорт не поддерживается.')
+        # The new input supplies its own expenses; keep independently posted manual expenses.
+        expenses = [row for row in expenses if row['imported_operation_id'] is None or row['carried_from_id'] is not None]
     for row in expenses:
         index = old_line_indexes[row['sale_line_id']]
         if index >= len(item.lines) or item.lines[index].product_id != original['lines'][index]['product_id']:
@@ -122,12 +129,12 @@ def correct_sale(db, sale_id, item: SaleCreate):
     movements = list(db.execute('SELECT m.* FROM stock_movements m WHERE m.reversal_of_id IS NULL AND ' + movement_basis('sales'), (sale_id,)))
     reverse_stock(db, movements, item.posting_date)
     for row in active_finance:
-        reverse_finance(db, row, item.posting_date)
-    replacement = post_sale(db, item)
+        reverse_finance(db, row, item.posting_date, imported_operation_id)
+    replacement = post_sale(db, item, imported_operation_id)
     for row in expenses:
         index = old_line_indexes[row['sale_line_id']]
         post_expense(db, ExpenseCreate(operation_type=row['operation_type'], source_date=row['source_date'],
-            posting_date=item.posting_date, sale_line_id=replacement['lines'][index]['id'], amount_kopecks=-row['amount_kopecks']))
+            posting_date=item.posting_date, sale_line_id=replacement['lines'][index]['id'], amount_kopecks=-row['amount_kopecks']), imported_operation_id, row['id'])
     return finish_correction(db, 'sales', sale_id, replacement['id'], item.posting_date)
 
 

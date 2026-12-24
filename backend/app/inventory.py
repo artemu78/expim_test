@@ -39,6 +39,7 @@ class ReceiptLine(ReceiptLineCreate):
 
 class Receipt(ReceiptCreate):
     id: int
+    imported_operation_id: int | None = None
     lines: list[ReceiptLine]
 
 

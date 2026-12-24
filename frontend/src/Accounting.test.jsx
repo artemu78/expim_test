@@ -9,6 +9,7 @@ test('shows boundary, refuses failed closure and displays successful closure', a
   let attempts = 0;
   let payload;
   vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (url === '/api/imports' || url === '/api/imports/examples') return { ok: true, json: async () => [] };
     if (url === '/api/accounting') return { ok: true, json: async () => ({ last_closed_date: null }) };
     if (url === '/api/accounting/close') {
       payload = JSON.parse(options.body);

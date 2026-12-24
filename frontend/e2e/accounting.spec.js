@@ -19,7 +19,7 @@ test('close period in accounting, reject closed posting and preserve boundary on
   await expect(page.getByText('Период ещё не закрывался')).toBeVisible();
   await page.getByLabel('Дата закрытия').fill('2026-10-31');
   await page.getByRole('button', { name: 'Закрыть период' }).click();
-  await expect(page.getByRole('status')).toContainText('Период успешно закрыт');
+  await expect(page.getByRole('status').filter({ hasText: 'Период успешно закрыт' })).toBeVisible();
   const rejected = await request.post('/api/receipts', { data: receipt });
   expect(rejected.status()).toBe(409);
   expect((await rejected.json()).detail).toContain('Период закрыт');
