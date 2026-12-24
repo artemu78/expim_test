@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Catalog from './Catalog';
 import { Receipts, Stock } from './Inventory';
 import Sales from './Sales';
+import Transfers from './Transfers';
 import Finance from './Finance';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
@@ -10,11 +11,11 @@ function Operations() {
   const [operation, setOperation] = useState('Поступления');
   return <div className="section-stack">
     <div className="form-row" aria-label="Виды операций">
-      {['Поступления', 'Продажи'].map((name) => <button key={name}
+      {['Поступления', 'Продажи', 'Перемещения'].map((name) => <button key={name}
         className={operation === name ? undefined : 'secondary'} aria-pressed={operation === name}
         onClick={() => setOperation(name)}>{name}</button>)}
     </div>
-    {operation === 'Поступления' ? <Receipts /> : <Sales />}
+    {operation === 'Поступления' ? <Receipts /> : operation === 'Продажи' ? <Sales /> : <Transfers />}
   </div>;
 }
 

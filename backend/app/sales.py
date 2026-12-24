@@ -87,6 +87,20 @@ def read_sale(db, sale_id: int):
     }
 
 
+def check_future_balance(db, warehouse_id, batch_id, posting_date, future_balance):
+    # Existing later movements must retain nonnegative balances after a backdated posting.
+    later_rows = db.execute(
+        """SELECT SUM(quantity_delta) AS delta FROM stock_movements
+           WHERE warehouse_id = ? AND batch_id = ? AND posting_date > ?
+           GROUP BY posting_date ORDER BY posting_date""",
+        (warehouse_id, batch_id, posting_date.isoformat()),
+    )
+    for row in later_rows:
+        future_balance += row["delta"]
+        if future_balance < 0:
+            raise HTTPException(409, "Списание нарушает остатки последующих операций. Выберите более позднюю дату проводки.")
+
+
 def fifo_allocations(db, warehouse_id: int, product_id: int, posting_date: date, quantity: int):
     remaining = quantity
     allocations = []
@@ -95,18 +109,7 @@ def fifo_allocations(db, warehouse_id: int, product_id: int, posting_date: date,
         if available <= 0:
             continue
         consumed = min(remaining, available)
-        # Existing later movements must retain nonnegative balances after a backdated posting.
-        later_rows = db.execute(
-            """SELECT SUM(quantity_delta) AS delta FROM stock_movements
-               WHERE warehouse_id = ? AND batch_id = ? AND posting_date > ?
-               GROUP BY posting_date ORDER BY posting_date""",
-            (warehouse_id, batch["batch_id"], posting_date.isoformat()),
-        )
-        future_balance = available - consumed
-        for row in later_rows:
-            future_balance += row["delta"]
-            if future_balance < 0:
-                raise HTTPException(409, "Списание нарушает остатки последующих операций. Выберите более позднюю дату проводки.")
+        check_future_balance(db, warehouse_id, batch["batch_id"], posting_date, available - consumed)
         allocations.append((batch["batch_id"], consumed, consumed * batch["unit_cost_kopecks"]))
         remaining -= consumed
         if remaining == 0:
