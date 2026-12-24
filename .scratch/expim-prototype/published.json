@@ -1,0 +1,82 @@
+{
+  "1": {
+    "number": 2,
+    "url": "https://github.com/artemu78/expim_test/issues/2",
+    "title": "Справочники в работающем локальном приложении",
+    "blocked_by": []
+  },
+  "2": {
+    "number": 3,
+    "url": "https://github.com/artemu78/expim_test/issues/3",
+    "title": "Поступления и стоимость остатков по складам",
+    "blocked_by": [
+      2
+    ]
+  },
+  "3": {
+    "number": 4,
+    "url": "https://github.com/artemu78/expim_test/issues/4",
+    "title": "Продажа по FIFO с детализацией списания",
+    "blocked_by": [
+      3
+    ]
+  },
+  "4": {
+    "number": 5,
+    "url": "https://github.com/artemu78/expim_test/issues/5",
+    "title": "Расходы и финансовый обзор с фильтрами",
+    "blocked_by": [
+      4
+    ]
+  },
+  "5": {
+    "number": 6,
+    "url": "https://github.com/artemu78/expim_test/issues/6",
+    "title": "Мгновенное перемещение между складами",
+    "blocked_by": [
+      4
+    ]
+  },
+  "6": {
+    "number": 7,
+    "url": "https://github.com/artemu78/expim_test/issues/7",
+    "title": "Полный возврат строки продажи",
+    "blocked_by": [
+      5
+    ]
+  },
+  "7": {
+    "number": 8,
+    "url": "https://github.com/artemu78/expim_test/issues/8",
+    "title": "Исправление проведённых операций через сторно",
+    "blocked_by": [
+      5
+    ]
+  },
+  "8": {
+    "number": 9,
+    "url": "https://github.com/artemu78/expim_test/issues/9",
+    "title": "Закрытие периода и защита всех ручных проводок",
+    "blocked_by": [
+      6,
+      7,
+      8
+    ]
+  },
+  "9": {
+    "number": 10,
+    "url": "https://github.com/artemu78/expim_test/issues/10",
+    "title": "Имитационный импорт Ozon и WB с версиями",
+    "blocked_by": [
+      9
+    ]
+  },
+  "10": {
+    "number": 11,
+    "url": "https://github.com/artemu78/expim_test/issues/11",
+    "title": "Воспроизводимый контрольный пример и сдача",
+    "blocked_by": [
+      10
+    ]
+  }
+}
