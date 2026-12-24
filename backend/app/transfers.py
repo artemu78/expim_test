@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, model_validator
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 from .inventory import Quantity, batch_balances
@@ -100,9 +101,7 @@ def write_transfer_movement(db, batch_id, warehouse_id, posting_date, quantity, 
 
 
 def post_transfer(db, item: TransferCreate):
-    # No transfer document exists to acquire the write lock; acquire it explicitly.
-    if not db.in_transaction:
-        db.execute("BEGIN IMMEDIATE")
+    require_open_period(db, item.posting_date)
     for warehouse in (item.source_warehouse_id, item.destination_warehouse_id):
         if db.execute("SELECT 1 FROM warehouses WHERE id = ?", (warehouse,)).fetchone() is None:
             raise HTTPException(404, "Склад не найден.")
@@ -117,8 +116,7 @@ def post_transfer(db, item: TransferCreate):
 
 
 def reverse_transfer(db, operation_id: str, item: TransferReverse):
-    if not db.in_transaction:
-        db.execute("BEGIN IMMEDIATE")
+    require_open_period(db, item.posting_date)
     transfer = read_transfer(db, operation_id)
     if transfer["reversal_movements"]:
         raise HTTPException(409, "Перемещение уже сторнировано.")

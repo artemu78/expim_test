@@ -6,6 +6,7 @@ import Transfers from './Transfers';
 import Returns from './Returns';
 import Finance from './Finance';
 import Corrections from './Corrections';
+import Accounting from './Accounting';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
 
@@ -32,7 +33,7 @@ export default function App() {
       </nav>
     </aside>
     <main>
-      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Operations /> : section === 'Остатки' ? <Stock /> : section === 'Обзор' ? <Finance /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
+      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Operations /> : section === 'Остатки' ? <Stock /> : section === 'Обзор' ? <Finance /> : <Accounting />}
     </main>
   </div>;
 }

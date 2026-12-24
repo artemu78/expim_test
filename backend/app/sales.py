@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, model_validator
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 from .inventory import Money, Quantity, batch_balances
@@ -130,7 +131,7 @@ def write_financial_operation(db, operation_type, source_date, posting_date, sal
 
 
 def post_sale(db, item: SaleCreate):
-    # The first write obtains SQLite's write lock before reading FIFO availability.
+    require_open_period(db, item.posting_date)
     sale_id = db.execute(
         "INSERT INTO sales (source_date, posting_date, warehouse_id, marketplace_id) VALUES (?, ?, ?, ?)",
         (item.source_date.isoformat(), item.posting_date.isoformat(), item.warehouse_id, item.marketplace_id),

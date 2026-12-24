@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from .accounting import router as accounting_router
 from .catalog import router as catalog_router
 from .corrections import router as corrections_router
 from .db import database_path, migrate
@@ -28,6 +29,7 @@ def create_app(path: Path | None = None) -> FastAPI:
     app.include_router(transfers_router)
     app.include_router(returns_router)
     app.include_router(corrections_router)
+    app.include_router(accounting_router)
     return app
 
 

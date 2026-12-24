@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field, model_validator
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 
@@ -80,6 +81,7 @@ def read_receipt(db, receipt_id: int):
 
 
 def post_receipt(db, item: ReceiptCreate):
+    require_open_period(db, item.posting_date)
     receipt_id = db.execute(
         """INSERT INTO receipts (source_date, posting_date, warehouse_id)
            VALUES (?, ?, ?)""",
@@ -123,7 +125,7 @@ def batch_balances(db, warehouse_id: int, as_of: date, product_id: int | None = 
     return [dict(row) for row in db.execute(query, params)]
 
 
-@router.post("/receipts", response_model=Receipt, status_code=201, responses={404: {"model": Error}})
+@router.post("/receipts", response_model=Receipt, status_code=201, responses={404: {"model": Error}, 409: {"model": Error}})
 def create_receipt(request: Request, item: ReceiptCreate):
     try:
         with connect(request.app.state.db_path) as db:

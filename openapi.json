@@ -1,6 +1,27 @@
 {
   "components": {
     "schemas": {
+      "AccountingSettings": {
+        "properties": {
+          "last_closed_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Closed Date"
+          }
+        },
+        "required": [
+          "last_closed_date"
+        ],
+        "title": "AccountingSettings",
+        "type": "object"
+      },
       "BatchBalance": {
         "properties": {
           "batch_id": {
@@ -43,6 +64,20 @@
           "value_kopecks"
         ],
         "title": "BatchBalance",
+        "type": "object"
+      },
+      "ClosePeriod": {
+        "properties": {
+          "close_date": {
+            "format": "date",
+            "title": "Close Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "close_date"
+        ],
+        "title": "ClosePeriod",
         "type": "object"
       },
       "Correction": {
@@ -1523,6 +1558,78 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/accounting": {
+      "get": {
+        "operationId": "get_accounting_api_accounting_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Accounting",
+        "tags": [
+          "Учёт"
+        ]
+      }
+    },
+    "/api/accounting/close": {
+      "post": {
+        "operationId": "close_accounting_api_accounting_close_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosePeriod"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Accounting",
+        "tags": [
+          "Учёт"
+        ]
+      }
+    },
     "/api/corrections": {
       "get": {
         "operationId": "corrections_api_corrections_get",
@@ -2039,6 +2146,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {

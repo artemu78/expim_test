@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 from .finance import ExpenseCreate, post_expense
@@ -102,8 +103,7 @@ def finish_correction(db, kind, original, replacement, posting_date):
 
 
 def correct_sale(db, sale_id, item: SaleCreate):
-    if not db.in_transaction:
-        db.execute('BEGIN IMMEDIATE')
+    require_open_period(db, item.posting_date)
     original = read_sale(db, sale_id)
     start_correction(db, 'sales', sale_id, original, item)
     if db.execute('SELECT 1 FROM returns r JOIN sale_lines l ON l.id = r.sale_line_id WHERE l.sale_id = ?', (sale_id,)).fetchone():
@@ -132,8 +132,7 @@ def correct_sale(db, sale_id, item: SaleCreate):
 
 
 def correct_receipt(db, receipt_id, item: ReceiptCreate):
-    if not db.in_transaction:
-        db.execute('BEGIN IMMEDIATE')
+    require_open_period(db, item.posting_date)
     original = read_receipt(db, receipt_id)
     start_correction(db, 'receipts', receipt_id, original, item)
     if db.execute('''SELECT 1 FROM stock_movements WHERE batch_id IN
@@ -146,8 +145,7 @@ def correct_receipt(db, receipt_id, item: ReceiptCreate):
 
 
 def correct_expense(db, expense_id, item: ExpenseCreate):
-    if not db.in_transaction:
-        db.execute('BEGIN IMMEDIATE')
+    require_open_period(db, item.posting_date)
     original = db.execute('SELECT * FROM financial_operations WHERE id = ?', (expense_id,)).fetchone()
     if original is None:
         raise HTTPException(404, 'Расход не найден.')

@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, model_validator
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 from .inventory import Quantity, BatchBalance, batch_balances
@@ -72,8 +73,7 @@ router = APIRouter(prefix="/api", tags=["Расходы и отчётность"
 
 
 def post_expense(db, item: ExpenseCreate):
-    if not db.in_transaction:
-        db.execute("BEGIN IMMEDIATE")
+    require_open_period(db, item.posting_date)
     if db.execute("SELECT 1 FROM sale_lines WHERE id = ?", (item.sale_line_id,)).fetchone() is None:
         raise HTTPException(404, "Строка продажи не найдена.")
     if db.execute("""SELECT 1 FROM corrections c JOIN sale_lines l ON l.sale_id = c.original_id

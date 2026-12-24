@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from .accounting import require_open_period
 from .catalog import Error
 from .db import connect
 from .inventory import Quantity
@@ -72,8 +73,7 @@ def read_return(db, return_id: int):
 
 
 def post_return(db, item: ReturnCreate):
-    if not db.in_transaction:
-        db.execute("BEGIN IMMEDIATE")
+    require_open_period(db, item.posting_date)
     row = db.execute("SELECT sale_id FROM sale_lines WHERE id = ?", (item.sale_line_id,)).fetchone()
     if row is None:
         raise HTTPException(404, "Строка продажи не найдена.")
