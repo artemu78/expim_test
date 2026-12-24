@@ -1,0 +1,13 @@
+**
+!backend/requirements-runtime.txt
+!backend/container.py
+!backend/app/
+!backend/migrations/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/
+**/__pycache__
+**/.DS_Store
+**/*.test.jsx
