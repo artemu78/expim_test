@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from .catalog import router as catalog_router
 from .db import database_path, migrate
+from .finance import router as finance_router
 from .inventory import router as inventory_router
 from .sales import router as sales_router
 
@@ -20,6 +21,7 @@ def create_app(path: Path | None = None) -> FastAPI:
     app.include_router(catalog_router)
     app.include_router(inventory_router)
     app.include_router(sales_router)
+    app.include_router(finance_router)
     return app
 
 

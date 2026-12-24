@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
 
-function today() {
+export function today() {
   const local = new Date();
   return [local.getFullYear(), String(local.getMonth() + 1).padStart(2, '0'), String(local.getDate()).padStart(2, '0')].join('-');
 }
@@ -10,7 +10,7 @@ export function rubles(kopecks) {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(kopecks / 100);
 }
 
-function toKopecks(raw) {
+export function toKopecks(raw) {
   const [whole, fraction = ''] = raw.split('.');
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
 }

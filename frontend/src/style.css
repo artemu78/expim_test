@@ -43,3 +43,8 @@ th { font-size: 13px; color: #526476; }
 .form-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .secondary { background: #e8eff3; color: #233344; }
 button:disabled { opacity: .6; cursor: wait; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+.metric { text-align: left; color: inherit; font-weight: 400; }
+.metric span { display: block; color: #526476; font-size: 13px; }
+.metric strong { display: block; margin-top: 6px; font-size: 22px; }
+.metric:hover, .metric:focus-visible { border-color: #236e65; }

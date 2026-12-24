@@ -58,6 +58,50 @@
         "title": "Error",
         "type": "object"
       },
+      "ExpenseCreate": {
+        "properties": {
+          "amount_kopecks": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Amount Kopecks",
+            "type": "integer"
+          },
+          "operation_type": {
+            "enum": [
+              "commission",
+              "logistics",
+              "advertising"
+            ],
+            "title": "Operation Type",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "sale_line_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Sale Line Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_type",
+          "source_date",
+          "posting_date",
+          "sale_line_id",
+          "amount_kopecks"
+        ],
+        "title": "ExpenseCreate",
+        "type": "object"
+      },
       "FinancialOperation": {
         "properties": {
           "amount_kopecks": {
@@ -108,6 +152,132 @@
           "reversal_of_id"
         ],
         "title": "FinancialOperation",
+        "type": "object"
+      },
+      "FinancialReport": {
+        "properties": {
+          "by_marketplace": {
+            "items": {
+              "$ref": "#/components/schemas/GroupTotals"
+            },
+            "title": "By Marketplace",
+            "type": "array"
+          },
+          "by_product": {
+            "items": {
+              "$ref": "#/components/schemas/GroupTotals"
+            },
+            "title": "By Product",
+            "type": "array"
+          },
+          "date_from": {
+            "format": "date",
+            "title": "Date From",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "title": "Date To",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOperation"
+            },
+            "title": "Operations",
+            "type": "array"
+          },
+          "stock_batches": {
+            "items": {
+              "$ref": "#/components/schemas/ReportBatch"
+            },
+            "title": "Stock Batches",
+            "type": "array"
+          },
+          "stock_value_kopecks": {
+            "title": "Stock Value Kopecks",
+            "type": "integer"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "date_from",
+          "date_to",
+          "totals",
+          "stock_value_kopecks",
+          "by_product",
+          "by_marketplace",
+          "operations",
+          "stock_batches"
+        ],
+        "title": "FinancialReport",
+        "type": "object"
+      },
+      "GroupTotals": {
+        "properties": {
+          "advertising_kopecks": {
+            "title": "Advertising Kopecks",
+            "type": "integer"
+          },
+          "commission_kopecks": {
+            "title": "Commission Kopecks",
+            "type": "integer"
+          },
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "expenses_kopecks": {
+            "title": "Expenses Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "logistics_kopecks": {
+            "title": "Logistics Kopecks",
+            "type": "integer"
+          },
+          "margin_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Percent"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "profit_kopecks": {
+            "title": "Profit Kopecks",
+            "type": "integer"
+          },
+          "revenue_kopecks": {
+            "title": "Revenue Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revenue_kopecks",
+          "cost_kopecks",
+          "commission_kopecks",
+          "logistics_kopecks",
+          "advertising_kopecks",
+          "expenses_kopecks",
+          "profit_kopecks",
+          "margin_percent",
+          "id",
+          "name"
+        ],
+        "title": "GroupTotals",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -407,6 +577,142 @@
         "title": "ReceiptLineCreate",
         "type": "object"
       },
+      "ReportBatch": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "receipt_id": {
+            "title": "Receipt Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "unit_cost_kopecks": {
+            "title": "Unit Cost Kopecks",
+            "type": "integer"
+          },
+          "value_kopecks": {
+            "title": "Value Kopecks",
+            "type": "integer"
+          },
+          "warehouse_id": {
+            "title": "Warehouse Id",
+            "type": "integer"
+          },
+          "warehouse_name": {
+            "title": "Warehouse Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "receipt_id",
+          "product_id",
+          "source_date",
+          "quantity",
+          "unit_cost_kopecks",
+          "value_kopecks",
+          "warehouse_id",
+          "warehouse_name",
+          "product_name"
+        ],
+        "title": "ReportBatch",
+        "type": "object"
+      },
+      "ReportOperation": {
+        "properties": {
+          "amount_kopecks": {
+            "title": "Amount Kopecks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "marketplace_id": {
+            "title": "Marketplace Id",
+            "type": "integer"
+          },
+          "marketplace_name": {
+            "title": "Marketplace Name",
+            "type": "string"
+          },
+          "operation_type": {
+            "title": "Operation Type",
+            "type": "string"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "product_name": {
+            "title": "Product Name",
+            "type": "string"
+          },
+          "reversal_of_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversal Of Id"
+          },
+          "sale_id": {
+            "title": "Sale Id",
+            "type": "integer"
+          },
+          "sale_line_id": {
+            "title": "Sale Line Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "operation_type",
+          "posting_date",
+          "source_date",
+          "sale_line_id",
+          "amount_kopecks",
+          "reversal_of_id",
+          "sale_id",
+          "product_id",
+          "product_name",
+          "marketplace_id",
+          "marketplace_name"
+        ],
+        "title": "ReportOperation",
+        "type": "object"
+      },
       "Sale": {
         "properties": {
           "cost_kopecks": {
@@ -648,6 +954,61 @@
         "title": "StockBalance",
         "type": "object"
       },
+      "Totals": {
+        "properties": {
+          "advertising_kopecks": {
+            "title": "Advertising Kopecks",
+            "type": "integer"
+          },
+          "commission_kopecks": {
+            "title": "Commission Kopecks",
+            "type": "integer"
+          },
+          "cost_kopecks": {
+            "title": "Cost Kopecks",
+            "type": "integer"
+          },
+          "expenses_kopecks": {
+            "title": "Expenses Kopecks",
+            "type": "integer"
+          },
+          "logistics_kopecks": {
+            "title": "Logistics Kopecks",
+            "type": "integer"
+          },
+          "margin_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Percent"
+          },
+          "profit_kopecks": {
+            "title": "Profit Kopecks",
+            "type": "integer"
+          },
+          "revenue_kopecks": {
+            "title": "Revenue Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revenue_kopecks",
+          "cost_kopecks",
+          "commission_kopecks",
+          "logistics_kopecks",
+          "advertising_kopecks",
+          "expenses_kopecks",
+          "profit_kopecks",
+          "margin_percent"
+        ],
+        "title": "Totals",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -689,6 +1050,108 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/expenses": {
+      "get": {
+        "operationId": "expenses_api_expenses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sale_line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sale Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialOperation"
+                  },
+                  "title": "Response Expenses Api Expenses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Expenses",
+        "tags": [
+          "Расходы и отчётность"
+        ]
+      },
+      "post": {
+        "operationId": "create_expense_api_expenses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialOperation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Expense",
+        "tags": [
+          "Расходы и отчётность"
+        ]
+      }
+    },
     "/api/financial-operations": {
       "get": {
         "operationId": "financial_operations_api_financial_operations_get",
@@ -711,6 +1174,59 @@
         "summary": "Financial Operations",
         "tags": [
           "Продажи и финансовые проводки"
+        ]
+      }
+    },
+    "/api/financial-report": {
+      "get": {
+        "operationId": "financial_report_api_financial_report_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Date To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Financial Report",
+        "tags": [
+          "Расходы и отчётность"
         ]
       }
     },

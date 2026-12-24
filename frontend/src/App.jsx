@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Catalog from './Catalog';
 import { Receipts, Stock } from './Inventory';
 import Sales from './Sales';
+import Finance from './Finance';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
 
@@ -28,7 +29,7 @@ export default function App() {
       </nav>
     </aside>
     <main>
-      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Operations /> : section === 'Остатки' ? <Stock /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
+      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Operations /> : section === 'Остатки' ? <Stock /> : section === 'Обзор' ? <Finance /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
     </main>
   </div>;
 }

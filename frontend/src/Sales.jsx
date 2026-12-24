@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, post } from './api';
+import { Expenses } from './Finance';
 import { DocumentForm, nameOf, rubles } from './Inventory';
 
 export default function Sales() {
@@ -83,6 +84,7 @@ export default function Sales() {
           </tr>))}</tbody>
         </table>
       </section>}
+      {selected && <Expenses key={selected.id} sale={selected} products={products} />}
     </>}
   </div>;
 }
