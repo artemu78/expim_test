@@ -1,0 +1,91 @@
+import { test, expect } from '@playwright/test';
+
+async function selectPeriod(page, from, to) {
+  await page.getByRole('button', { name: 'Обзор' }).click();
+  // Apply the period after setting both date bounds.
+  await page.getByLabel('Начало периода').fill(from);
+  await page.getByLabel('Конец периода').fill(to);
+  await page.getByRole('button', { name: 'Применить период' }).click();
+}
+
+async function expectTotals(page, values) {
+  for (const [label, amount] of Object.entries(values)) {
+    await expect(page.getByRole('button', { name: new RegExp('^' + label + ' ' + amount + ',00') })).toBeVisible();
+  }
+}
+
+const december = {
+  Выручка: '6\\s900', Себестоимость: '4\\s000', 'Прочие расходы': '1\\s290',
+  Прибыль: '1\\s610', 'Стоимость запасов': '2\\s800',
+};
+
+test('control example overview, group totals, period and FIFO drilldown', async ({ page }) => {
+  await page.goto('/');
+  await selectPeriod(page, '2026-12-01', '2026-12-31');
+  await expectTotals(page, december);
+  for (const [group, profit] of [['Товар А', '850'], ['Товар Б', '760'], ['Ozon', '1\\s410'], ['Wildberries', '200']]) {
+    await expect(page.getByRole('button', { name: 'Прибыль — ' + group, exact: true })).toHaveText(new RegExp(profit + ',00'));
+  }
+  await page.getByRole('button', { name: /^Себестоимость 4\s000,00/ }).click();
+  await page.getByRole('row').filter({ hasText: '2026-12-05' }).filter({ hasText: 'Себестоимость' }).getByRole('button').click();
+  await expect(page.getByRole('heading', { name: 'Списание по партиям (FIFO)' })).toBeVisible();
+  const fifo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Списание по партиям (FIFO)' }) });
+  await expect(fifo.getByRole('row')).toHaveCount(3);
+  await expect(fifo.getByRole('cell', { name: '800,00 ₽', exact: true })).toBeVisible();
+  await expect(fifo.getByRole('cell', { name: /1\s000,00 ₽/ })).toBeVisible();
+  await selectPeriod(page, '2026-12-06', '2026-12-06');
+  await expectTotals(page, { Выручка: '1\\s500', Себестоимость: '1\\s000', 'Прочие расходы': '300', Прибыль: '200', 'Стоимость запасов': '4\\s000' });
+});
+
+test('new receipt and sale persist after reloading the application', async ({ page, request }) => {
+  const product = (await (await request.get('/api/products')).json()).find(row => row.name === 'Товар А');
+  const warehouse = (await (await request.get('/api/warehouses')).json())[0];
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Операции' }).click();
+  await page.getByLabel('Склад приёмки').selectOption(String(warehouse.id));
+  await page.getByLabel('Исходная дата').fill('2027-01-02');
+  await page.getByLabel('Дата проводки').fill('2027-01-02');
+  await page.getByLabel('Товар 1').selectOption(String(product.id));
+  await page.getByLabel('Количество 1').fill('2');
+  await page.getByLabel('Цена закупки, ₽ 1').fill('1100');
+  await page.getByRole('button', { name: 'Провести поступление' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Поступление проведено' })).toBeVisible();
+  await page.getByRole('button', { name: 'Продажи', exact: true }).click();
+  await page.getByLabel('Склад продажи').selectOption(String(warehouse.id));
+  await page.getByLabel('Площадка').selectOption({ label: 'Ozon' });
+  await page.getByLabel('Исходная дата').fill('2027-01-03');
+  await page.getByLabel('Дата проводки').fill('2027-01-03');
+  await page.getByLabel('Товар 1').selectOption(String(product.id));
+  await page.getByLabel('Количество 1').fill('2');
+  await page.getByLabel('Цена продажи, ₽ 1').fill('1500');
+  await page.getByRole('button', { name: 'Провести продажу' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Продажа проведена' })).toBeVisible();
+  await page.reload();
+  await selectPeriod(page, '2027-01-01', '2027-01-31');
+  await expectTotals(page, { Выручка: '3\\s000', Себестоимость: '2\\s100', Прибыль: '900', 'Стоимость запасов': '2\\s900' });
+});
+
+test('insufficient stock leaves documents and finance unchanged', async ({ page, request }) => {
+  const product = (await (await request.get('/api/products')).json()).find(row => row.name === 'Товар Б');
+  const warehouse = (await (await request.get('/api/warehouses')).json())[0];
+  const paths = ['sales', 'financial-operations', 'financial-report?date_from=2026-12-01&date_to=2026-12-31'];
+  async function snapshot() {
+    return Promise.all(paths.map(async path => (await request.get('/api/' + path)).json()));
+  }
+  const before = await snapshot();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Операции' }).click();
+  await page.getByRole('button', { name: 'Продажи', exact: true }).click();
+  await page.getByLabel('Склад продажи').selectOption(String(warehouse.id));
+  await page.getByLabel('Площадка').selectOption({ label: 'Ozon' });
+  await page.getByLabel('Исходная дата').fill('2026-12-08');
+  await page.getByLabel('Дата проводки').fill('2026-12-08');
+  await page.getByLabel('Товар 1').selectOption(String(product.id));
+  await page.getByLabel('Количество 1').fill('4');
+  await page.getByLabel('Цена продажи, ₽ 1').fill('1200');
+  await page.getByRole('button', { name: 'Провести продажу' }).click();
+  await expect(page.getByRole('alert')).toContainText('Недостаточно товара');
+  expect(await snapshot()).toEqual(before);
+  await selectPeriod(page, '2026-12-01', '2026-12-31');
+  await expectTotals(page, december);
+});

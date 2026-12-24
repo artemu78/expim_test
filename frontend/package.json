@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test && playwright test --config playwright.demo.config.js"
   },
   "dependencies": {
     "react": "19.1.0",
