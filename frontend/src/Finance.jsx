@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { api, post } from './api';
 import { nameOf, rubles, today, toKopecks } from './Inventory';
 import Totals, { sum } from './Totals';
@@ -81,6 +82,7 @@ export function Expenses({ sale, products }) {
   </section>;
 }
 
+const allTypes = Object.keys(operationNames);
 const metrics = [
   ['revenue_kopecks', 'Выручка', ['revenue']],
   ['cost_kopecks', 'Себестоимость', ['cogs']],
@@ -88,8 +90,9 @@ const metrics = [
   ['commission_kopecks', 'Комиссия', ['commission']],
   ['logistics_kopecks', 'Логистика', ['logistics']],
   ['advertising_kopecks', 'Реклама', ['advertising']],
-  ['profit_kopecks', 'Прибыль', null],
-  ['margin_percent', 'Маржинальность', null],
+  ['profit_kopecks', 'Прибыль', allTypes],
+  ['margin_percent', 'Маржинальность', allTypes],
+  ['stock_value_kopecks', 'Стоимость запасов', null],
 ];
 
 function displayMetric(key, value) {
@@ -106,7 +109,7 @@ function GroupTable({ title, rows, totals, choose }) {
       <thead><tr><th>Название</th><th>Выручка</th><th>Себестоимость</th><th>Прочие расходы</th><th>Прибыль</th><th>Маржинальность</th></tr></thead>
       <tbody>{rows.map((row) => <tr key={row.id}>
         <td>{row.name}</td><td>{rubles(row.revenue_kopecks)}</td><td>{rubles(row.cost_kopecks)}</td><td>{rubles(row.expenses_kopecks)}</td>
-        <td><button className="secondary" aria-label={'Прибыль — ' + row.name} onClick={() => choose(row)}>{rubles(row.profit_kopecks)}</button></td>
+        <td><button className="secondary" aria-label={'Прибыль — ' + row.name} onClick={(event) => choose(row, event.currentTarget)}>{rubles(row.profit_kopecks)}</button></td>
         <td>{displayMetric('margin_percent', row.margin_percent)}</td>
       </tr>)}</tbody>
       <Totals values={[
@@ -138,6 +141,7 @@ export default function Finance() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
+  const detailHeading = useRef(null);
   const [selection, setSelection] = useState(null);
   const [saleDetail, setSaleDetail] = useState(null);
   const [saleLoading, setSaleLoading] = useState(false);
@@ -175,9 +179,22 @@ export default function Finance() {
     return () => { active = false; };
   }, [selection]);
 
-  function choose(title, filter) {
-    setDetail({ title, filter });
+  useEffect(() => {
+    if (detail) {
+      detailHeading.current.focus({ preventScroll: true });
+      detailHeading.current.scrollIntoView?.({ block: 'start' });
+    }
+  }, [detail]);
+
+  function choose(detail) {
+    setDetail(detail);
     setSelection(null);
+    setSaleDetail(null);
+  }
+
+  function closeDetail() {
+    detail.origin.focus();
+    choose(null);
   }
 
   const operations = detail?.filter ? report.operations.filter(detail.filter) : [];
@@ -197,18 +214,30 @@ export default function Finance() {
     {report && <>
       {!report.operations.length && <p className="muted">Нет финансовых операций за выбранный период.</p>}
       <div className="metric-grid">
-        {metrics.map(([key, label, types]) => <button key={key} className="card metric" aria-label={label + " " + displayMetric(key, report.totals[key])} onClick={() => choose(label, (op) => !types || types.includes(op.operation_type))}>
-          <span>{label}</span><strong>{displayMetric(key, report.totals[key])}</strong>
-        </button>)}
-        <button className="card metric" aria-label={"Стоимость запасов " + rubles(report.stock_value_kopecks)} onClick={() => { setDetail({ title: 'Стоимость запасов', stock: true }); setSelection(null); }}>
-          <span>Стоимость запасов</span><strong>{rubles(report.stock_value_kopecks)}</strong>
-        </button>
+        {metrics.map(([key, label, types]) => {
+          const amount = key === 'stock_value_kopecks' ? report.stock_value_kopecks : report.totals[key];
+          const value = displayMetric(key, amount);
+          return <button key={key} className="card metric" aria-expanded={detail?.key === key}
+            aria-label={label + ' ' + value}
+            onClick={(event) => choose({
+              key, title: label, origin: event.currentTarget,
+              filter: types && ((op) => types.includes(op.operation_type)),
+            })}>
+            <span>{label}<ChevronRight aria-hidden="true" size={16} /></span>
+            <strong>{value}</strong>
+          </button>;
+        })}
       </div>
-      <GroupTable title="По товарам" rows={report.by_product} totals={report.totals} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.product_id === row.id)} />
-      <GroupTable title="По площадкам" rows={report.by_marketplace} totals={report.totals} choose={(row) => choose('Прибыль — ' + row.name, (op) => op.marketplace_id === row.id)} />
       {detail && <section className="card">
-        <h2>Детализация — {detail.title}</h2>
-        {detail.stock ? report.stock_batches.length ? <table>
+        <div className="detail-header">
+          <h2 ref={detailHeading} tabIndex={-1}>Детализация — {detail.title}</h2>
+          <button className="secondary" onClick={closeDetail}>Закрыть</button>
+        </div>
+        {detail.key === 'margin_percent' && <p>
+          Прибыль {rubles(report.totals.profit_kopecks)} · Выручка {rubles(report.totals.revenue_kopecks)} ·
+          {' '}Маржинальность {displayMetric('margin_percent', report.totals.margin_percent)}
+        </p>}
+        {detail.key === 'stock_value_kopecks' ? report.stock_batches.length ? <table>
           <thead><tr><th>Партия</th><th>Товар</th><th>Склад</th><th>Количество</th><th>Стоимость</th></tr></thead>
           <tbody>{report.stock_batches.map((batch) => <tr key={batch.warehouse_id + '-' + batch.batch_id}>
             <td>№ {batch.batch_id}</td><td>{batch.product_name}</td><td>{batch.warehouse_name}</td><td>{batch.quantity}</td><td>{rubles(batch.value_kopecks)}</td>
@@ -226,6 +255,10 @@ export default function Finance() {
       {saleLoading && <p role="status">Загрузка продажи…</p>}
       {saleError && <p role="alert" className="error">{saleError}</p>}
       {saleDetail && <SaleDetail selected={saleDetail} lineId={selection.sale_line_id} />}
+      <GroupTable title="По товарам" rows={report.by_product} totals={report.totals}
+        choose={(row, origin) => choose({ title: 'Прибыль — ' + row.name, origin, filter: (op) => op.product_id === row.id })} />
+      <GroupTable title="По площадкам" rows={report.by_marketplace} totals={report.totals}
+        choose={(row, origin) => choose({ title: 'Прибыль — ' + row.name, origin, filter: (op) => op.marketplace_id === row.id })} />
     </>}
   </div>;
 }

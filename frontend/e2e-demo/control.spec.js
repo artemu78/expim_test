@@ -39,6 +39,27 @@ test('control example overview, group totals, period and FIFO drilldown', async 
   await selectPeriod(page, '2026-12-06', '2026-12-06');
   await expectTotals(page, { Выручка: '1\\s500', Себестоимость: '1\\s000', 'Прочие расходы': '300', Прибыль: '200', 'Стоимость запасов': '4\\s000' });
   await expect(page.getByRole('row', { name: /Итого 1\s500,00 ₽ 1\s000,00 ₽ 300,00 ₽ 200,00 ₽$/ })).toHaveCount(2);
+
+  const reports = [
+    ['Выручка', '1 500,00', 1], ['Себестоимость', '-1 000,00', 1],
+    ['Прочие расходы', '-300,00', 3], ['Комиссия', '-150,00', 1],
+    ['Логистика', '-50,00', 1], ['Реклама', '-100,00', 1],
+    ['Прибыль', '200,00', 5], ['Маржинальность', '200,00', 5],
+    ['Стоимость запасов', '4 000,00', 2],
+  ];
+  for (const [label, amount, count] of reports) {
+    const metric = page.locator('.metric-grid').getByRole('button', { name: new RegExp('^' + label + ' ') });
+    await metric.press('Enter');
+    const heading = page.getByRole('heading', { name: 'Детализация — ' + label, exact: true });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    const report = page.locator('section').filter({ has: heading });
+    await expect(report.locator('tbody tr')).toHaveCount(count);
+    await expect(report.locator('tfoot')).toContainText(amount + ' ₽');
+    if (label === 'Маржинальность') await expect(report).toContainText('13,33 %');
+    await report.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(metric).toBeFocused();
+  }
 });
 
 test('new receipt and sale persist after reloading the application', async ({ page, request }) => {
