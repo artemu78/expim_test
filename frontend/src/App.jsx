@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Catalog from './Catalog';
+import { Receipts, Stock } from './Inventory';
 
 const sections = ['Обзор', 'Операции', 'Остатки', 'Справочники', 'Учёт'];
 
@@ -14,7 +15,7 @@ export default function App() {
       </nav>
     </aside>
     <main>
-      {section === 'Справочники' ? <Catalog /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
+      {section === 'Справочники' ? <Catalog /> : section === 'Операции' ? <Receipts /> : section === 'Остатки' ? <Stock /> : <><h1>{section}</h1><p className="muted">Раздел в разработке.</p></>}
     </main>
   </div>;
 }

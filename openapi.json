@@ -1,6 +1,50 @@
 {
   "components": {
     "schemas": {
+      "BatchBalance": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "receipt_id": {
+            "title": "Receipt Id",
+            "type": "integer"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "unit_cost_kopecks": {
+            "title": "Unit Cost Kopecks",
+            "type": "integer"
+          },
+          "value_kopecks": {
+            "title": "Value Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "receipt_id",
+          "product_id",
+          "source_date",
+          "quantity",
+          "unit_cost_kopecks",
+          "value_kopecks"
+        ],
+        "title": "BatchBalance",
+        "type": "object"
+      },
       "Error": {
         "properties": {
           "detail": {
@@ -139,6 +183,208 @@
           "id"
         ],
         "title": "NamedItem",
+        "type": "object"
+      },
+      "ProductBalance": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchBalance"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "value_kopecks": {
+            "title": "Value Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "value_kopecks",
+          "batches"
+        ],
+        "title": "ProductBalance",
+        "type": "object"
+      },
+      "Receipt": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_date",
+          "posting_date",
+          "warehouse_id",
+          "lines",
+          "id"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "ReceiptCreate": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineCreate"
+            },
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "posting_date": {
+            "format": "date",
+            "title": "Posting Date",
+            "type": "string"
+          },
+          "source_date": {
+            "format": "date",
+            "title": "Source Date",
+            "type": "string"
+          },
+          "warehouse_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_date",
+          "posting_date",
+          "warehouse_id",
+          "lines"
+        ],
+        "title": "ReceiptCreate",
+        "type": "object"
+      },
+      "ReceiptLine": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "product_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "unit_cost_kopecks": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Unit Cost Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "unit_cost_kopecks",
+          "id"
+        ],
+        "title": "ReceiptLine",
+        "type": "object"
+      },
+      "ReceiptLineCreate": {
+        "properties": {
+          "product_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Product Id",
+            "type": "integer"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "unit_cost_kopecks": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Unit Cost Kopecks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity",
+          "unit_cost_kopecks"
+        ],
+        "title": "ReceiptLineCreate",
+        "type": "object"
+      },
+      "StockBalance": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductBalance"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "total_value_kopecks": {
+            "title": "Total Value Kopecks",
+            "type": "integer"
+          },
+          "warehouse_id": {
+            "title": "Warehouse Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "warehouse_id",
+          "as_of",
+          "total_value_kopecks",
+          "products"
+        ],
+        "title": "StockBalance",
         "type": "object"
       },
       "ValidationError": {
@@ -352,6 +598,195 @@
         "summary": "Create Product",
         "tags": [
           "Справочники"
+        ]
+      }
+    },
+    "/api/receipts": {
+      "get": {
+        "operationId": "receipts_api_receipts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Receipt"
+                  },
+                  "title": "Response Receipts Api Receipts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Receipts",
+        "tags": [
+          "Складской учёт"
+        ]
+      },
+      "post": {
+        "operationId": "create_receipt_api_receipts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Receipt",
+        "tags": [
+          "Складской учёт"
+        ]
+      }
+    },
+    "/api/receipts/{receipt_id}": {
+      "get": {
+        "operationId": "receipt_api_receipts__receipt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receipt",
+        "tags": [
+          "Складской учёт"
+        ]
+      }
+    },
+    "/api/stock-balances": {
+      "get": {
+        "operationId": "stock_balances_api_stock_balances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "warehouse_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Warehouse Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "As Of",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockBalance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stock Balances",
+        "tags": [
+          "Складской учёт"
         ]
       }
     },

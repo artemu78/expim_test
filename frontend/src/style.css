@@ -37,3 +37,9 @@ th { font-size: 13px; color: #526476; }
   main { padding: 20px; }
   .grid { grid-template-columns: 1fr; }
 }
+.section-stack { display: grid; gap: 18px; max-width: 1200px; }
+.section-stack h1 { margin-bottom: 0; }
+.document-form { display: grid; align-items: stretch; margin: 0; }
+.form-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.secondary { background: #e8eff3; color: #233344; }
+button:disabled { opacity: .6; cursor: wait; }

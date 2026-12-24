@@ -1,0 +1,37 @@
+import { test, expect } from '@playwright/test';
+
+test('multi-line receipt persists and inventory respects posting date', async ({ page, request }) => {
+  const a = await (await request.post('/api/products', { data: { name: 'Товар А для поступления' } })).json();
+  const b = await (await request.post('/api/products', { data: { name: 'Товар Б для поступления' } })).json();
+  const warehouse = await (await request.post('/api/warehouses', { data: { name: 'Склад поступления' } })).json();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Операции' }).click();
+  await page.getByLabel('Склад приёмки').selectOption(String(warehouse.id));
+  await page.getByLabel('Исходная дата').fill('2026-12-01');
+  await page.getByLabel('Дата проводки').fill('2026-12-02');
+  await page.getByLabel('Товар 1').selectOption(String(a.id));
+  await page.getByLabel('Цена закупки, ₽ 1').fill('800');
+  await page.getByRole('button', { name: 'Добавить строку' }).click();
+  await page.getByLabel('Товар 2').selectOption(String(a.id));
+  await page.getByLabel('Количество 2').fill('3');
+  await page.getByLabel('Цена закупки, ₽ 2').fill('1000');
+  await page.getByRole('button', { name: 'Добавить строку' }).click();
+  await page.getByLabel('Товар 3').selectOption(String(b.id));
+  await page.getByLabel('Количество 3').fill('5');
+  await page.getByLabel('Цена закупки, ₽ 3').fill('600');
+  await page.getByRole('button', { name: 'Провести поступление' }).click();
+  await expect(page.getByRole('status')).toContainText('Поступление проведено');
+  await page.reload();
+  await page.getByRole('button', { name: 'Операции' }).click();
+  const document = page.getByRole('row').filter({ hasText: 'Склад поступления' });
+  await expect(document).toContainText(/6\s800,00/);
+  await document.getByRole('button').click();
+  await expect(page.getByRole('heading', { name: /Поступление №/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Остатки' }).click();
+  await page.getByLabel('Склад', { exact: true }).selectOption(String(warehouse.id));
+  await page.getByLabel('На дату').fill('2026-12-02');
+  await expect(page.getByRole('heading', { name: /Стоимость запасов: 6\s800,00/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Остатки по партиям' })).toBeVisible();
+  await page.getByLabel('На дату').fill('2026-12-01');
+  await expect(page.getByText('На выбранную дату остатков нет.')).toBeVisible();
+});
