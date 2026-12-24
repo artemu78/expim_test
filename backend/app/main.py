@@ -1,0 +1,22 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from .catalog import router as catalog_router
+from .db import database_path, migrate
+
+
+def create_app(path: Path | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        migrate(app.state.db_path)
+        yield
+
+    app = FastAPI(title="Expim API", version="0.1.0", lifespan=lifespan)
+    app.state.db_path = path if path is not None else database_path()
+    app.include_router(catalog_router)
+    return app
+
+
+app = create_app()

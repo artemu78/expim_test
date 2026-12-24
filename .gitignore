@@ -1,3 +1,10 @@
 .venv
 .DS_Store
 .env
+__pycache__/
+.pytest_cache/
+*.sqlite*
+node_modules/
+dist/
+playwright-report/
+test-results/
