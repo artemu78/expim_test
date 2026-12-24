@@ -1,4 +1,4 @@
-FROM node:22-slim AS frontend
+FROM --platform=$BUILDPLATFORM node:22-slim AS frontend
 WORKDIR /build
 COPY frontend/package*.json ./
 RUN npm ci
